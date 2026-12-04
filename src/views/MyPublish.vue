@@ -45,6 +45,15 @@
         </div>
       </div>
 
+      <div v-else-if="loading" class="empty-wrap">
+        <div class="empty-text">加载中…</div>
+      </div>
+
+      <div v-else-if="failed" class="empty-wrap">
+        <div class="empty-icon">🗺</div>
+        <div class="empty-text" @click="getList">加载失败，点击重试</div>
+      </div>
+
       <div v-else class="empty-wrap">
         <div class="empty-icon">🗺</div>
         <div class="empty-text">暂无发布路线</div>
@@ -64,6 +73,8 @@ import { getUserPublishRouteAPI, deleteMyRouteAPI } from '@/api/route'
 
 const router = useRouter()
 const list = ref([])
+const loading = ref(true)
+const failed = ref(false)
 const defaultImg = ref('/pictures/Myback.jpg')
 
 const onImgError = (e) => {
@@ -101,12 +112,22 @@ const statusClass = (status) => {
 }
 
 const getList = async () => {
+  loading.value = true
+  failed.value = false
   try {
     const res = await getUserPublishRouteAPI()
-    list.value = res && res.code === 200 && Array.isArray(res.data) ? res.data : []
+    if (res && res.code === 200 && Array.isArray(res.data)) {
+      list.value = res.data
+    } else {
+      list.value = []
+      failed.value = !(res && res.code === 200)
+    }
   } catch (e) {
     console.warn('我的发布接口不可用', e)
     list.value = []
+    failed.value = true
+  } finally {
+    loading.value = false
   }
 }
 
@@ -123,7 +144,7 @@ const confirmDelete = async (item) => {
       }
     )
   } catch (e) {
-    // 用户取消
+
     return
   }
   try {

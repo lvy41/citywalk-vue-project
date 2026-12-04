@@ -1,4 +1,4 @@
-<!-- src/views-admin/CityManage.vue -->
+
 <template>
   <el-card>
     <template #header>
@@ -25,7 +25,6 @@
       </el-table-column>
     </el-table>
 
-    <!-- 新增/编辑弹窗 -->
     <el-dialog v-model="dialogVisible" :title="dialogTitle" width="520px">
       <el-form ref="formRef" :model="form" :rules="rules" label-width="110px">
         <el-form-item label="所属省份" prop="provinceId">
@@ -59,7 +58,6 @@ import request from '@/utils/request'
 const loading = ref(false)
 const tableData = ref([])
 
-// 表格时间列格式化：后端返回 ISO/UTC 时统一显示为本地 YYYY-MM-DD HH:mm:ss
 const formatTime = (row, column, value) => {
   if (!value) return ''
   if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}/.test(value)) return value.slice(0, 19)
@@ -103,7 +101,6 @@ const rules = ref({
   centerLat: [{ required: true, message: '请填写中心点纬度', trigger: 'blur' }]
 })
 
-// 加载城市列表
 async function loadData() {
   loading.value = true
   try {
@@ -118,7 +115,6 @@ async function loadData() {
   }
 }
 
-//打开新增弹窗
 function openAddDialog(){
   dialogTitle.value = '新增城市'
   form.value = { id:null, provinceId:null, cityName:'', centerLng:null, centerLat:null }
@@ -126,7 +122,6 @@ function openAddDialog(){
   formRef.value?.clearValidate()
 }
 
-//打开编辑弹窗
 function openEditDialog(row){
   dialogTitle.value = '编辑城市'
   form.value = {...row}
@@ -134,7 +129,6 @@ function openEditDialog(row){
   formRef.value?.clearValidate()
 }
 
-//提交新增/编辑
 async function submit(){
   await formRef.value.validate()
   try {
@@ -153,7 +147,6 @@ async function submit(){
   }
 }
 
-//删除
 async function handleDelete(row){
   await ElMessageBox.confirm(`确认删除【${row.cityName}】？该城市下仍有路线时会被拒绝。`, "警告", {type:'warning'})
   try {

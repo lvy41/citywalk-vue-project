@@ -18,7 +18,6 @@
     </el-table>
   </el-card>
 
-  <!--新增/编辑弹窗-->
   <el-dialog v-model="dialogVisible" title="标签编辑">
     <el-form :model="form">
       <el-form-item label="标签名称">
@@ -42,7 +41,6 @@ const tableData = ref([])
 const dialogVisible = ref(false)
 const form = ref({id:null,tagName:""})
 
-// 表格时间列格式化：后端返回 ISO/UTC 时统一显示为本地 YYYY-MM-DD HH:mm:ss
 const formatTime = (row, column, value) => {
   if (!value) return ''
   if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}/.test(value)) return value.slice(0, 19)

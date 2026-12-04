@@ -51,7 +51,6 @@
             </div>
           </div>
 
-          <!-- 关注列表：已关注，可取关 -->
           <el-button
             v-if="activeTab === 'following'"
             size="small"
@@ -63,7 +62,6 @@
             已关注
           </el-button>
 
-          <!-- 粉丝列表：未回关显示关注，已回关显示已回关 -->
           <el-button
             v-else-if="!item.followedByMe"
             size="small"

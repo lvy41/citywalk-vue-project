@@ -1,12 +1,11 @@
 <template>
   <div class="dashboard-page">
-    <!-- 头部 -->
+
     <div class="page-header">
       <h2>📊 平台数据仪表盘</h2>
       <span class="sub-title">CityWalk 城市漫步运营数据总览</span>
     </div>
 
-    <!-- 顶部三个标准统计卡片 -->
     <div class="stats-row">
       <div class="stat-card border-pink">
         <div class="card-icon">👥</div>
@@ -15,7 +14,7 @@
           <div class="card-num">{{ stat.userCount }}</div>
         </div>
       </div>
-      
+
       <div class="stat-card border-orange">
         <div class="card-icon">🚶</div>
         <div class="card-info">
@@ -32,7 +31,7 @@
         </div>
         <div class="card-link">去审核 ›</div>
       </div>
-      
+
       <div class="stat-card border-green">
         <div class="card-icon">💬</div>
         <div class="card-info">
@@ -42,14 +41,12 @@
       </div>
     </div>
 
-    <!-- 审核状态概览（真实统计） -->
     <div class="status-row">
       <span class="status-pill">已上线 {{ stat.onlineCount }}</span>
       <span class="status-pill warning clickable" @click="goPendingRoutes">待审核 {{ stat.pendingCount }}</span>
       <span class="status-pill muted">已下架 {{ stat.offlineCount }}</span>
     </div>
 
-    <!-- 图表区域 -->
     <div class="chart-card">
       <div class="chart-header">
         <h3>各城市路线数量 Top 8</h3>
@@ -67,7 +64,6 @@ import request from '@/utils/request'
 
 const router = useRouter()
 
-// 跳到路线管理并只看待审核
 const goPendingRoutes = () => {
   router.push({ path: '/admin/routeManage', query: { status: '0' } })
 }
@@ -75,7 +71,6 @@ const goPendingRoutes = () => {
 const chartRef = ref(null)
 let myChart = null
 
-// 统计数据
 const stat = ref({
   userCount: 0,
   routeCount: 0,
@@ -86,21 +81,19 @@ const stat = ref({
   cityTop: []
 })
 
-// 加载数据
 const loadDashboard = async () => {
   try {
     const res = await request.get('/admin/dashboard/stats')
     if (res && res.code === 200 && res.data) {
       stat.value = res.data
-      // 数据拉取成功后，渲染图表
-      renderChart() 
+
+      renderChart()
     }
   } catch (error) {
     console.error('获取数据失败', error)
   }
 }
 
-// 渲染真实数据的柱状图：各城市路线数量 Top 8
 const renderChart = () => {
   if (!chartRef.value) return
   if (myChart) myChart.dispose()
@@ -149,7 +142,7 @@ const renderChart = () => {
         type: 'bar',
         barWidth: '45%',
         itemStyle: {
-          // 渐变色：蜜桃粉到活力橙
+
           color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
             { offset: 0, color: '#FC6076' },
             { offset: 1, color: '#FF9A44' }
@@ -164,7 +157,6 @@ const renderChart = () => {
   myChart.setOption(option)
 }
 
-// 窗口大小改变时自适应
 const handleResize = () => {
   if (myChart) myChart.resize()
 }
@@ -202,7 +194,6 @@ onUnmounted(() => {
   color: #909399;
 }
 
-/* ======= 标准后台数据卡片 ======= */
 .stats-row {
   display: flex;
   flex-wrap: wrap;
@@ -218,7 +209,7 @@ onUnmounted(() => {
   background: #ffffff;
   border-radius: 12px;
   box-shadow: 0 2px 12px 0 rgba(0,0,0,0.05);
-  border-left: 6px solid transparent; /* 预留左侧边框 */
+  border-left: 6px solid transparent;
   transition: all 0.3s ease;
 }
 
@@ -227,7 +218,6 @@ onUnmounted(() => {
   box-shadow: 0 8px 24px rgba(0,0,0,0.08);
 }
 
-/* 用鲜艳的边框点缀 */
 .border-pink { border-left-color: #FC6076; }
 .border-orange { border-left-color: #FFA04D; }
 .border-green { border-left-color: #56AB2F; }
@@ -287,7 +277,6 @@ onUnmounted(() => {
   line-height: 1;
 }
 
-/* 待审核卡可点击 */
 .clickable { cursor: pointer; }
 .card-link {
   margin-left: auto;
@@ -297,7 +286,6 @@ onUnmounted(() => {
   white-space: nowrap;
 }
 
-/* ======= 图表卡片 ======= */
 .chart-card {
   background: #fff;
   border-radius: 12px;

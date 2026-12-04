@@ -151,7 +151,6 @@ const toggleFollow = async () => {
 const goDetail = (id) => router.push(`/detail/${id}`)
 const goBack = () => router.back()
 
-// 封面加载失败时退回本地默认图，避免出现破图
 const onCoverError = (e) => {
   const img = e && e.target
   if (!img || img.dataset.fallbackApplied) return
@@ -159,7 +158,6 @@ const onCoverError = (e) => {
   img.src = defaultImg
 }
 
-// 后端返回的时间可能是 ISO/UTC，统一格式化成 YYYY-MM-DD HH:mm（按本地时区）
 const formatTime = (value) => {
   if (!value) return ''
   if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}/.test(value)) return value.slice(0, 16)

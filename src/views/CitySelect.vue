@@ -1,6 +1,6 @@
 <template>
   <div class="city-select-page">
-    <!-- 顶部搜索栏 -->
+
     <div class="search-bar">
       <el-button text @click="$router.back()" class="back-icon">
         <span class="back-btn-style">＜ 返回</span>
@@ -14,7 +14,7 @@
       />
       <el-button text @click="handleSearch" class="search-btn">搜索</el-button>
     </div>
-    <!-- Tab栏：第一个标签改为【历史搜索】 -->
+
     <el-tabs v-model="activeTab" class="city-tabs">
       <el-tab-pane label="历史搜索" name="myAddr">
         <div class="location-wrap">
@@ -28,7 +28,7 @@
         </div>
       </el-tab-pane>
       <el-tab-pane label="国内城市" name="china">
-        <!-- 推荐城市区域 -->
+
         <div class="section">
           <div class="section-title">推荐城市</div>
           <div class="recommend-wrap">
@@ -42,7 +42,7 @@
             </div>
           </div>
         </div>
-        <!-- 字母索引 -->
+
         <div class="section">
           <div class="section-title">城市开头字母</div>
           <div class="letter-wrap">
@@ -56,7 +56,7 @@
             </div>
           </div>
         </div>
-        <!-- 字母分组城市列表 -->
+
         <div class="city-list-wrap" ref="listRef">
           <div
             class="letter-group"
@@ -75,7 +75,7 @@
             </div>
           </div>
         </div>
-        <!-- 右侧悬浮字母导航 -->
+
         <div class="side-letter">
           <div
             class="side-letter-item"
@@ -100,21 +100,20 @@ const activeTab = ref('myAddr')
 const listRef = ref(null)
 const groupDomMap = ref({})
 
-// ========== 历史搜索记录 localStorage ==========
 const HISTORY_KEY = 'citywalk_city_history'
 const historyList = ref([])
-// 读取本地历史
+
 const loadHistory = () => {
   const str = localStorage.getItem(HISTORY_KEY)
   if (str) {
     historyList.value = JSON.parse(str)
   }
 }
-// 保存到本地
+
 const saveHistory = () => {
   localStorage.setItem(HISTORY_KEY, JSON.stringify(historyList.value))
 }
-// 新增历史（去重，最多保存8条）
+
 const addHistory = (cityName) => {
   let arr = historyList.value.filter(item => item !== cityName)
   arr.unshift(cityName)
@@ -122,27 +121,27 @@ const addHistory = (cityName) => {
   historyList.value = arr
   saveHistory()
 }
-// 删除单条历史
+
 const deleteHistory = (index) => {
   historyList.value.splice(index, 1)
   saveHistory()
 }
-// ========== 城市选择（点击城市，存入历史，跳转citywalk详情） ==========
+
 const selectCity = (cityName) => {
   addHistory(cityName)
   router.push(`/city/${cityName}`)
 }
-// 点击搜索 / 回车搜索，跳转
+
 const handleSearch = () => {
   const city = searchKey.value.trim()
   if(!city) return
   selectCity(city)
 }
-// A-Z字母
+
 const letterList = ref(['A','B','C','D','E','F','G','H','J','K','L','M','N','P','Q','R','S','T','W','X','Y','Z'])
-// 推荐城市
+
 const recommendCityList = ref(['广州','北京','上海','深圳','成都','武汉','杭州','天津','西安','南京','重庆','长沙'])
-// 全部国内城市，按首字母分组
+
 const allCityGroup = ref([
   { letter:'A', list:['阿坝','阿城区','阿克苏','阿拉尔','阿拉善盟'] },
   { letter:'B', list:['北京','保定','包头','巴彦淖尔','白山'] },
@@ -166,7 +165,7 @@ const allCityGroup = ref([
   { letter:'Y', list:['烟台','扬州','盐城','银川','宜宾'] },
   { letter:'Z', list:['郑州','珠海','漳州','湛江','淄博'] },
 ])
-// 搜索过滤
+
 const groupCityList = computed(()=>{
   if(!searchKey.value) return allCityGroup.value
   return allCityGroup.value.map(g=>{
@@ -176,11 +175,11 @@ const groupCityList = computed(()=>{
     }
   }).filter(g=>g.list.length>0)
 })
-// 保存分组dom引用
+
 const setGroupRef = (el, letter)=>{
   if(el) groupDomMap.value[letter] = el
 }
-// 点击字母，滚动到对应分组
+
 const scrollToLetter = (letter)=>{
   const dom = groupDomMap.value[letter]
   if(dom){

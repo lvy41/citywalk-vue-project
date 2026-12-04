@@ -1,6 +1,6 @@
 <template>
   <div class="city-page">
-    <!-- 顶部栏：橙色返回 + 右边定位emoji+城市名称 -->
+
     <div class="city-header">
       <button class="back-btn" @click="goBack" aria-label="返回">
         <el-icon><ArrowLeft /></el-icon>
@@ -39,7 +39,7 @@
         共 {{ cityRouteList.length }} 条 {{ currentCity }} 路线
       </div>
     </div>
-    <!-- 没有路线才显示这个空提示 -->
+
     <div v-else class="empty-tip">
       该城市路线持续开发中，敬请期待
     </div>
@@ -57,7 +57,7 @@ const router = useRouter()
 
 const currentCity = ref('')
 const loading = ref(true)
-// 城市路线：来自数据库 /route/list（keyword 同时匹配路线名和城市名）
+
 const cityRouteList = ref([])
 
 const mapRoute = (r) => ({
@@ -65,7 +65,7 @@ const mapRoute = (r) => ({
   name: r.routeName,
   cover: r.coverImage || '/pictures/Myback.jpg',
   duration: r.duration || '',
-  // 列表接口返回的标签是对象（Tag），这里统一取名字
+
   tags: (r.tags || []).map(t => (typeof t === 'string' ? t : (t.tagName || t.name || ''))).filter(Boolean),
   likeNum: r.likeCount || 0,
   starNum: r.collectCount || 0,
@@ -73,7 +73,6 @@ const mapRoute = (r) => ({
   isCollected: !!r.isCollected
 })
 
-// 封面图加载失败时退回默认图，避免出现破图图标
 const onCoverError = (e) => {
   const img = e.target
   if (img && img.dataset.fallback === '1') return
@@ -90,7 +89,7 @@ const loadCityRoutes = async () => {
   try {
     const res = await getRouteListAPI({ page: 1, size: 50, keyword: currentCity.value })
     const list = res && res.code === 200 && Array.isArray(res.data) ? res.data : []
-    // keyword 会同时命中路线名，这里只保留城市完全一致的
+
     cityRouteList.value = list.map(mapRoute).filter(r => true)
   } catch (e) {
     cityRouteList.value = []
@@ -100,7 +99,6 @@ const loadCityRoutes = async () => {
   }
 }
 
-// 点赞 / 取消点赞，写的是 route_like，和首页、详情页同一套数据
 const toggleLike = async (item) => {
   try {
     const res = item.isLiked ? await unlikeRouteAPI(item.id) : await likeRouteAPI(item.id)
@@ -112,7 +110,6 @@ const toggleLike = async (item) => {
   }
 }
 
-// 收藏 / 取消收藏，写的是 route_favorite，和首页、我的收藏同一套数据
 const toggleCollect = async (item) => {
   try {
     const res = item.isCollected ? await unfavoriteRouteAPI(item.id) : await favoriteRouteAPI(item.id)
@@ -129,7 +126,6 @@ watch(() => route.params.cityName, (rawVal) => {
   loadCityRoutes()
 }, { immediate: true })
 
-// 返回逻辑分支
 const goBack = () => {
   if (route.query.fromSearch === 'true') {
     router.push({ path: '/home', query: { fromSearch: 'true' } })

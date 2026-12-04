@@ -1,13 +1,12 @@
 <template>
   <div class="record-container">
-    <!-- ================= 列表页 ================= -->
+
     <div v-if="currentView === 'list'" class="fade-in">
-      <!-- 返回主页按钮 -->
+
       <div class="list-back-btn" @click="goHome">
         <el-icon><ArrowLeft /></el-icon> 返回
       </div>
-      
-      <!-- 顶部数据统计卡片 -->
+
       <div class="stats-card">
         <div class="stat-item">
           <div class="stat-num">{{ checkinList.length }}</div>
@@ -25,9 +24,8 @@
         </div>
       </div>
 
-      <!-- 标签页切换 -->
       <el-tabs v-model="activeTab" class="record-tabs">
-        <!-- 我的路线 -->
+
         <el-tab-pane label="我的路线" name="checkin">
           <div class="card-list">
             <div v-for="item in checkinList" :key="item.id" class="record-card">
@@ -49,14 +47,13 @@
           <div v-if="!checkinList.length" class="empty-tip">还没有自己的路线，去「发布路线」创建一条吧~</div>
         </el-tab-pane>
 
-        <!-- 我的闯关 -->
         <el-tab-pane label="我的闯关" name="completed">
-          <!-- 视图 1：路线列表层 -->
+
           <div v-if="currentCompletedView === 'list'" class="fade-in">
             <div class="search-bar" style="margin-top: 15px;">
-              <el-input 
-                v-model="searchCompletedKeyword" 
-                placeholder="搜索你闯关的城市或路线..." 
+              <el-input
+                v-model="searchCompletedKeyword"
+                placeholder="搜索你闯关的城市或路线..."
                 clearable
                 class="search-input"
               >
@@ -91,7 +88,6 @@
             </div>
           </div>
 
-          <!-- 视图 2：具体打卡点位层 -->
           <div v-if="currentCompletedView === 'detail'" class="fade-in">
             <div class="detail-header" style="margin-top: 15px;">
               <div class="back-btn" @click="currentCompletedView = 'list'">
@@ -132,7 +128,6 @@
       </el-tabs>
     </div>
 
-    <!-- ================= 我的打卡详情页（时间轴） ================= -->
     <div v-else-if="currentView === 'my-detail'" class="fade-in">
       <div class="detail-header">
         <div class="back-btn" @click="currentView = 'list'">
@@ -142,7 +137,6 @@
         <div class="header-placeholder"></div>
       </div>
 
-      <!-- 路线基本信息：把创建时填的封面/城市/简介都露出来 -->
       <div class="route-hero">
         <img :src="currentRoute.coverImage" class="hero-cover" alt="路线封面">
         <div class="hero-body">
@@ -197,14 +191,12 @@
       </div>
     </div>
 
-    <!-- ================= 收藏路线详情页（已抽离为公共组件） ================= -->
-    <RouteDetail 
-      v-else-if="currentView === 'fav-detail'" 
-      :routeData="currentRoute" 
-      @back="currentView = 'list'" 
+    <RouteDetail
+      v-else-if="currentView === 'fav-detail'"
+      :routeData="currentRoute"
+      @back="currentView = 'list'"
     />
 
-    <!-- ================= 自由闯关打卡页 ================= -->
     <div v-else-if="currentView === 'checkin-play'" class="fade-in play-page">
       <div class="play-header">
         <button class="play-back" @click="currentView = 'list'" aria-label="返回">
@@ -284,7 +276,6 @@
       <input ref="playPhotoInput" type="file" accept="image/*" class="play-hidden-input" @change="onPlayPhotoChange">
     </div>
 
-    <!-- ================= 所有打卡点位汇总页 ================= -->
     <div v-else-if="currentView === 'all-points'" class="fade-in">
       <div class="detail-header">
         <div class="back-btn" @click="currentView = 'list'">
@@ -335,7 +326,6 @@
       </div>
     </div>
 
-    <!-- 底部导航栏：与 Home / Map 一致 -->
     <div class="tab-bar">
       <div class="tab-item" :class="{active: $route.path === '/home'}" @click="router.push('/home')">
         <div class="tab-icon">🏠</div>
@@ -360,11 +350,10 @@
     </div>
   </div>
 
-  <!-- 通关奖励弹窗 -->
-  <el-dialog 
-    v-model="showTrophyDialog" 
-    title="🎉 恭喜通关！" 
-    width="80%" 
+  <el-dialog
+    v-model="showTrophyDialog"
+    title="🎉 恭喜通关！"
+    width="80%"
     center
     :show-close="false"
     class="trophy-dialog"
@@ -389,7 +378,7 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import { ref, computed, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { ArrowLeft, Search, Location } from '@element-plus/icons-vue'
-// 👇 引入刚才抽离的详情页组件
+
 import RouteDetail from '@/components/RouteDetail.vue'
 import request from '@/utils/request'
 import { useUserStore } from '@/store/user'
@@ -400,10 +389,9 @@ const route = useRoute()
 const userStore = useUserStore()
 
 const goHome = () => {
-  router.push('/home') 
+  router.push('/home')
 }
 
-// 图片地址为空或加载失败时退回默认图，避免出现破图图标
 const onImgError = (e) => {
   const img = e.target
   if (img && img.dataset.fallback === '1') return
@@ -414,7 +402,6 @@ const activeTab = ref('checkin')
 const currentRoute = ref({})
 const searchKeyword = ref('')
 
-// ======= 我的打卡路线：数据来自后端 /checkin/route/my =======
 const defaultCover = 'https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=600&q=80'
 
 const fmtTime = (v) => {
@@ -422,10 +409,8 @@ const fmtTime = (v) => {
   return String(v).replace('T', ' ').slice(0, 16)
 }
 
-// 允许打卡的距离阈值（米），与后端保持一致
 const MAX_CHECKIN_DISTANCE = 200
 
-// 浏览器定位（10 秒超时），失败返回 null
 const getPosition = () => new Promise((resolve) => {
   if (!navigator.geolocation) return resolve(null)
   let done = false
@@ -449,7 +434,6 @@ const getPosition = () => new Promise((resolve) => {
   )
 })
 
-// 哈弗辛公式，两点距离（米）
 const haversine = (lat1, lng1, lat2, lng2) => {
   const R = 6371000
   const rad = (d) => (d * Math.PI) / 180
@@ -461,13 +445,11 @@ const haversine = (lat1, lng1, lat2, lng2) => {
 
 const pickImage = (url) => (/^(http|data:image|\/)/.test(String(url || '')) ? url : defaultCover)
 
-// 点位地址兼容两种来源：自建记录直接存地址；从首页路线复制的存的是「地址：xxx；建议到达…」
 const cleanLocation = (loc) => String(loc || '')
   .replace(/^地址[:：]/, '')
   .split('；')[0]
   .trim()
 
-// 老数据的 location 里有时放的是看点文案而不是地址，靠行政区/道路字样区分，避免地址行和介绍行重复
 const looksLikeAddress = (text) => /(省|市|区|县|镇|村|路|街|巷|号|大道|广场|公园|岛)/.test(String(text || ''))
 
 const mapRoute = (r) => ({
@@ -508,7 +490,6 @@ const mapRoute = (r) => ({
   })
 })
 
-// 我的打卡路线：读后端 /checkin/route/my（自建/导入的打卡路线，含点位进度）
 const loadMyRoutes = async () => {
   try {
     const res = await request.get('/checkin/route/my')
@@ -516,9 +497,9 @@ const loadMyRoutes = async () => {
       const rows = res.data || []
       const all = rows.map(mapRoute)
       allRoutes.value = all
-      // 我的路线：本人在「发布路线」里自建的记录（公开 / 未公开都算）
+
       checkinList.value = all.filter(r => r.mine)
-      // 我的闯关：从他人 / 收藏路线发起的记录，打卡中或已通关都列出
+
       completedRoutes.value = all.filter(r => !r.mine)
       saveCheckinList()
     }
@@ -536,7 +517,6 @@ const formatApiTime = (v) => {
   return s.replace('T', ' ').slice(0, 16)
 }
 
-// ======= 奖杯与通关记录逻辑 =======
 const trophyCount = ref(0)
 const showTrophyDialog = ref(false)
 const currentTitle = ref('初出茅庐')
@@ -552,16 +532,14 @@ const progressPercent = computed(() => {
   return Math.round((checkedCount.value / total) * 100)
 })
 
-// 续打页可选打卡照片：pointId -> data URL
 const playPhotos = ref({})
 const playPhotoInput = ref(null)
 const pendingPlayPoint = ref(null)
 
-const currentCompletedView = ref('list') 
+const currentCompletedView = ref('list')
 const currentCompletedRoute = ref({})
 const searchCompletedKeyword = ref('')
 
-// 读取奖杯数量：后端 /checkin/trophy 为准
 const loadTrophyCount = async () => {
   try {
     const res = await getTrophyAPI()
@@ -577,7 +555,6 @@ loadTrophyCount()
 
 const completedRoutes = ref([])
 
-// 删除闯关记录（移入回收站，可在垃圾站恢复）
 const deleteCompletedRoute = (id, routeName) => {
   ElMessageBox.confirm(`确定要删除「${routeName}」的闯关记录吗？删除后会放进「我的垃圾站」，可以随时恢复。`, '删除打卡足迹', {
     confirmButtonText: '确定删除',
@@ -595,7 +572,6 @@ const deleteCompletedRoute = (id, routeName) => {
   }).catch(() => {})
 }
 
-// 点击闯关路线：已通关进点位画廊；打卡中继续打卡
 const openChallengeRoute = (route) => {
   if (route.status === 1) {
     openCompletedRoute(route)
@@ -604,22 +580,19 @@ const openChallengeRoute = (route) => {
   }
 }
 
-// 点击进入路线的具体点位页
 const openCompletedRoute = (route) => {
   currentCompletedRoute.value = route
   currentCompletedView.value = 'detail'
 }
 
-// 根据搜索框过滤“通关路线列表”
 const filteredCompletedRoutes = computed(() => {
   if (!searchCompletedKeyword.value) return completedRoutes.value
   const keyword = searchCompletedKeyword.value.toLowerCase()
-  return completedRoutes.value.filter(route => 
+  return completedRoutes.value.filter(route =>
     route.routeName.toLowerCase().includes(keyword) || route.city.toLowerCase().includes(keyword)
   )
 })
 
-// 闯关打卡逻辑
 const startCheckin = (item) => {
   if (!item.points || item.points.length === 0) {
     ElMessage.warning('这条路线还没有打卡点位哦~')
@@ -634,7 +607,6 @@ const startCheckin = (item) => {
   currentView.value = 'checkin-play'
 }
 
-// 跳转到地图：定位到当前点位并展示整条路线
 const goPlayMap = (point, index) => {
   router.push({
     path: '/map',
@@ -649,7 +621,6 @@ const goPlayMap = (point, index) => {
   })
 }
 
-// 压缩本地照片为 data URL，限制最长边 1000、JPEG 0.82
 const compressPlayImage = (file) => new Promise((resolve, reject) => {
   if (!file.type.startsWith('image/')) { reject(new Error('仅支持图片文件')); return }
   const reader = new FileReader()
@@ -754,7 +725,7 @@ const doCheckin = (point, isDemo = false) => {
 }
 
 const finishGame = () => {
-  // 后端在最后一个点位打卡时已把 status 置为「已通关」，这里只负责庆祝和刷新
+
   trophyCount.value += 1
   localStorage.setItem('citywalk_trophies', trophyCount.value.toString())
   currentTitle.value = `获得第 ${trophyCount.value} 个奖杯`
@@ -770,7 +741,6 @@ const closeTrophyDialog = () => {
   showTrophyDialog.value = false
 }
 
-// ======= 删除我的打卡路线逻辑（后端软删除，进「我的垃圾站」，可恢复） =======
 const deleteMyRoute = async (id, routeName) => {
   try {
     await ElMessageBox.confirm(`确定要删除打卡记录「${routeName}」吗？删除后会放进「我的垃圾站」，可以随时恢复。`, '删除打卡足迹', {
@@ -790,12 +760,10 @@ const deleteMyRoute = async (id, routeName) => {
   }
 }
 
-// ======= 我的打卡路线：读后端 /checkin/my（真实数据） =======
 const checkinList = ref([])
-// 全部记录（自建 + 闯关），仅用于汇总打卡足迹点位
+
 const allRoutes = ref([])
 
-// 打卡路线仍写一份到 localStorage，供「发布路线」页一键导入
 const saveCheckinList = () => {
   try {
     localStorage.setItem('citywalk_checkin_list', JSON.stringify(checkinList.value))
@@ -804,7 +772,6 @@ const saveCheckinList = () => {
   }
 }
 
-// 打卡记录点击：有关联公开路线就进公开详情；自建未关联的记录打开本地快照详情，避免用打卡记录 id 误跳到别的路线
 const openRecordRoute = (item) => {
   if (item.sourceRouteId) {
     router.push(`/detail/${item.sourceRouteId}`)
@@ -827,7 +794,7 @@ const allCheckinPoints = computed(() => {
   allRoutes.value.forEach(route => {
     const cityName = route.city || '未知'
     ;(route.points || []).forEach((pt, index) => {
-      // 打卡足迹只统计已打卡的点位
+
       if (!pt.checked) return
       points.push({ ...pt, id: `${route.id}-${index}`, city: cityName })
     })
@@ -835,7 +802,6 @@ const allCheckinPoints = computed(() => {
   return points
 })
 
-// 我的闯关数：从他人路线发起的闯关条数（打卡中 + 已通关）
 const finishedCount = computed(() => completedRoutes.value.length)
 
 const filteredCheckinPoints = computed(() => {
@@ -848,7 +814,6 @@ const filteredCheckinPoints = computed(() => {
   )
 })
 
-// 从首页跳转过来自动触发打卡（playRouteId 是首页真实路线 id）
 onMounted(async () => {
   await loadMyRoutes()
   if (route.query.playRouteId) {
@@ -877,7 +842,6 @@ onMounted(async () => {
 .fade-in { animation: fadeIn 0.3s ease-in-out; }
 @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 
-/* ================= 列表页 ================= */
 .stats-card { display: flex; align-items: center; background: linear-gradient(135deg, #FF9A44 0%, #FC6076 100%); color: white; padding: 22px 10px; border-radius: 20px; margin-bottom: 25px; box-shadow: 0 8px 20px rgba(252, 96, 118, 0.25); position: relative; overflow: hidden; }
 .stats-card::before { content: ''; position: absolute; top: -20px; right: -20px; width: 100px; height: 100px; background: rgba(255, 255, 255, 0.2); border-radius: 50%; }
 .stat-item { text-align: center; z-index: 1; flex: 1; min-width: 0; }
@@ -929,7 +893,6 @@ onMounted(async () => {
 .location { background: #F0F9EB; color: #67C23A; }
 .point-loc { font-size: 12px; color: #909399; margin: 0 0 8px 0; line-height: 1.5; }
 
-/* 路线详情顶部信息卡 */
 .route-hero {
   margin: 4px 15px 14px;
   background: #fff;
@@ -964,7 +927,6 @@ onMounted(async () => {
 .review-label { font-size: 12px; font-weight: bold; color: #E6A23C; margin-bottom: 5px; }
 .review-content { font-size: 13px; color: #8a6d3b; line-height: 1.5; }
 
-/* ======== 搜索栏与打卡网格 ======== */
 .search-bar { margin: 10px 0 20px 0; }
 .search-input :deep(.el-input__wrapper) { border-radius: 20px; background-color: #fff; box-shadow: 0 2px 10px rgba(0,0,0,0.05); padding: 5px 15px; }
 .checkin-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 15px; }
@@ -983,12 +945,9 @@ onMounted(async () => {
 .gallery-tip { margin: 0; font-size: 12px; color: #67C23A; }
 .gallery-time { margin: 0; font-size: 12px; color: #C0C4CC; }
 
-/* 列表页返回按钮 */
 .list-back-btn { display: inline-flex; align-items: center; gap: 4px; font-size: 15px; color: #FF7A45; font-weight: bold; cursor: pointer; background: #FFF0F3; padding: 6px 12px; border-radius: 20px; margin-bottom: 15px; transition: all 0.2s ease; }
 .list-back-btn:hover { background: #FFE4D6; }
 
-/* 发布按钮 */
-/* 创建打卡记录入口卡片 */
 .create-entry { margin: 14px 0 16px; }
 .create-card {
   display: flex;
@@ -1042,7 +1001,6 @@ onMounted(async () => {
 .pub-flag { display: inline-block; font-size: 11px; padding: 1px 8px; border-radius: 10px; background: #F2F3F5; color: #909399; }
 .pub-flag.pub-yes { background: #F0F9EB; color: #67C23A; }
 
-/* 创建打卡路线页 */
 .create-form { padding-bottom: 80px; }
 .form-card { background: #fff; border-radius: 16px; padding: 20px; margin-bottom: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.03); }
 .point-edit-item { background: #F9F9F9; border: 1px dashed #DCDFE6; border-radius: 12px; padding: 15px; margin-bottom: 15px; position: relative; }
@@ -1052,7 +1010,6 @@ onMounted(async () => {
 .submit-bar { position: fixed; bottom: 60px; left: 0; width: 100%; background: #fff; padding: 10px 15px; box-shadow: 0 -2px 10px rgba(0,0,0,0.05); z-index: 98; box-sizing: border-box; }
 .submit-btn { width: 100%; border-radius: 20px; background: linear-gradient(to right, #FF9A44, #FC6076); border: none; font-size: 16px; font-weight: bold; padding: 12px 0; }
 
-/* 底部导航栏：与 Home / Map 一致 */
 .tab-bar {
   position: fixed;
   bottom: 0;
@@ -1079,13 +1036,11 @@ onMounted(async () => {
 .tab-bar .tab-icon { font-size: 20px; }
 .tab-bar .tab-text { font-size: 14px; line-height: 1; }
 
-/* 删除图标 */
 .title-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
 .title-row .card-title { margin: 0; flex: 1; }
 .delete-icon { font-size: 16px; color: #C0C4CC; cursor: pointer; padding: 4px; border-radius: 50%; transition: all 0.2s; }
 .delete-icon:hover { color: #F56C6C; background: #FEF0F0; }
 
-/* 闯关打卡页（对齐详情页打卡样式） */
 .play-page { padding-bottom: 88px; }
 .play-header { display: flex; align-items: center; gap: 10px; padding: 14px 14px 10px; background: #fff; }
 .play-back { width: 32px; height: 32px; border-radius: 50%; border: none; background: #fff1e6; color: #ff6b35; display: flex; align-items: center; justify-content: center; font-size: 16px; }
@@ -1122,7 +1077,6 @@ onMounted(async () => {
 .play-footer { position: fixed; left: 0; right: 0; bottom: 0; padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); background: rgba(255, 255, 255, .96); box-shadow: 0 -2px 10px rgba(0, 0, 0, .06); z-index: 20; }
 .play-finish { width: 100%; height: 44px; font-size: 16px; font-weight: 600; background: linear-gradient(135deg, #ff8a4c, #ff6b35); border: none; }
 
-/* 从首页路线创建打卡路线的弹窗 */
 .pick-search { display: flex; gap: 10px; margin-bottom: 15px; }
 .pick-list { max-height: 55vh; overflow-y: auto; }
 .pick-item { display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 12px; background: #FFF9F0; margin-bottom: 10px; }

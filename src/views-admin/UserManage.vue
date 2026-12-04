@@ -52,7 +52,7 @@ async function loadData(){
     params:{pageNum:pageNum.value,pageSize:pageSize.value,keyword:searchKey.value}
   })
   if(res.code===200){
-    // 兼容两种返回：分页对象 {records,total} 与纯数组
+
     const d = res.data
     if(Array.isArray(d)){
       tableData.value = d
@@ -67,7 +67,6 @@ async function loadData(){
   }
 }
 
-//禁用用户
 const banUser = async(row)=>{
   await ElMessageBox.confirm("确认禁用该用户账号？")
   const res = await request.put("/admin/user/status",{id:row.id,status:0})
@@ -77,7 +76,6 @@ const banUser = async(row)=>{
   }
 }
 
-//启用用户
 const unBanUser = async(row)=>{
   await ElMessageBox.confirm("确认启用该用户账号？")
   const res = await request.put("/admin/user/status",{id:row.id,status:1})

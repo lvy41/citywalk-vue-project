@@ -1,10 +1,10 @@
 <template>
   <div class="map-page">
-    <!-- 地图容器 -->
+
     <div id="amap-container" class="amap-container"></div>
-    <!-- 移动端筛选面板 -->
+
     <div class="map-filter-panel" v-if="!detailMode">
-      <!-- 地区选择按钮，点击唤起底部级联弹窗 -->
+
       <div class="area-btn" @click="openAreaDrawer">
         {{ selectedAreaLabel || currentAreaLabel || '选择地区' }}
         <el-icon><ArrowDown /></el-icon>
@@ -29,12 +29,12 @@
         <el-option label="5km" :value="5000"></el-option>
       </el-select>
     </div>
-	<!-- 仅从详情页进入时显示返回 -->
+
 	<div v-if="fromDetail" class="map-back" @click="goBackToDetail">
 	  <el-icon><ArrowLeft /></el-icon>
 	  <span>返回路线</span>
 	</div>
-    <!-- 底部弹出：省市区三级级联（美团风格） -->
+
     <el-drawer
       v-model="areaDrawerVisible"
       direction="btt"
@@ -49,7 +49,7 @@
           <span @click="confirmArea">确定</span>
         </div>
       </template>
-      <!-- 单列逐级下钻，按拼音排序，避免三列并排超出屏宽 -->
+
       <div class="area-picker">
         <div class="area-breadcrumb">
           <span :class="{ current: areaLevel === 0 }" @click="backToLevel(0)">省份</span>
@@ -88,8 +88,7 @@
               {{ areaLevel === 0 ? '暂无省份数据' : '该地区暂无下级区县，可直接点“确定”' }}
             </div>
           </div>
-        
-          <!-- 右侧字母索引栏，微信通讯录那种：可点、可按住拖动 -->
+
           <div
             class="area-index"
             @touchstart.stop.prevent="onIndexTouch"
@@ -107,12 +106,12 @@
 
       </div>
     </el-drawer>
-    <!-- 详情模式：路线信息条 -->
+
     <div class="detail-route-bar" v-if="detailMode">
       <div class="drb-name">{{ detailRouteName || '路线点位' }}</div>
       <div class="drb-meta">共 {{ detailPoints.length }} 个点位 · 当前第 {{ detailPointIndex + 1 }} 个</div>
     </div>
-    <!-- 路线推荐浮层：可折叠，避免路线多时挡住地图 -->
+
     <div
       class="route-list-panel"
       :class="{ collapsed: panelCollapsed }"
@@ -153,14 +152,14 @@
     <div class="route-list-panel empty-panel" v-else-if="!detailMode">
       <div class="empty-tip">{{ locating ? '正在定位…' : (loadingRoute ? '正在加载路线…' : emptyTip) }}</div>
     </div>
-    <!-- 定位、刷新按钮 -->
+
     <div class="location-btn" :class="{ locating }" @click="getCurrentLocation" v-if="!detailMode">
       <el-icon><Location /></el-icon>
     </div>
     <div class="refresh-btn" @click="refreshNearRoute" v-if="!detailMode">
       <el-icon><Refresh /></el-icon>
     </div>
-    <!-- ========== 底部Tab ========== -->
+
     <div class="tab-bar">
       <div class="tab-item" :class="{active: $route.path === '/home'}" @click="$router.push('/home')">
         <div class="tab-icon">🏠</div>
@@ -203,22 +202,20 @@ let geocoder = null
 let AMap = null
 let routeOverlays = []
 let myLocationMarker = null
-// 路线点位缓存：routeId -> points[]，避免反复请求 /map/routePath
+
 const routePointsCache = {}
 
-// 从详情页“前往该点位地图”进入时的状态
 const detailRouteName = ref('')
 const detailPoints = ref([])
 const detailPointIndex = ref(0)
 
-// 弹窗控制
 const areaDrawerVisible = ref(false)
-// 弹窗内的逐级下钻状态：0=省 1=市 2=区县
+
 const areaLevel = ref(0)
 const tempProvince = ref(null)
 const tempCity = ref(null)
 const tempDistrict = ref(null)
-// 最终选中，格式：[provinceId] 或 [provinceId, cityId] 或 [provinceId, cityId, districtId]
+
 const selectedArea = ref(null)
 const areaOptions = ref([])
 const selectedTag = ref(null)
@@ -227,34 +224,32 @@ const nearRouteList = ref([])
 const radius = ref(3000)
 const currentLng = ref(null)
 const currentLat = ref(null)
-// 当前在地图上展开的路线
+
 const selectedRouteId = ref(null)
-// 是否已经拿到真实定位
+
 const located = ref(false)
 const locating = ref(false)
-// 定位超时/被拒绝后置为 true，用于提示用户而不是一直显示“正在定位… ”
+
 const locateFailed = ref(false)
-// 区县没有专属路线时，是否回退成城市全部路线
+
 const districtFallback = ref(false)
-// 定位反解出的当前所在地：显示在地区按钮上，附近无路线时用于回退到所在城市
+
 const currentAreaLabel = ref('')
 const nearbyAreaIds = ref(null)
 const cityFallback = ref(false)
-// 路线推荐面板是否收起：路线多时默认收起，只留一行标题，避免挡住地图
+
 const panelCollapsed = ref(false)
 const togglePanel = () => {
   panelCollapsed.value = !panelCollapsed.value
 }
-// 定位/路线加载中的状态，避免空白期间显示“暂无路线数据”
+
 const loadingRoute = ref(false)
 
-// 拼音排序：zh-Hans-CN 的排序规则即按拼音，多音字按常用读音
 const sortByPinyin = (list = []) =>
   [...list].sort((a, b) => String(a.label || '').localeCompare(String(b.label || ''), 'zh-Hans-CN'))
 
 const hasChildren = (item) => !!(item && item.children && item.children.length)
 
-// 当前层级要展示的列表
 const currentLevelList = computed(() => {
   if (areaLevel.value === 0) return sortByPinyin(areaOptions.value)
   if (areaLevel.value === 1) return sortByPinyin(tempProvince.value?.children || [])
@@ -268,7 +263,6 @@ const getInitial = (name = '') => {
   return /[A-Z]/.test(letter) ? letter : '#'
 }
 
-// 把当前层级的列表按首字母分组：{ A:[...], B:[...] }
 const groupedLevelList = computed(() => {
   const groups = {}
   currentLevelList.value.forEach(item => {
@@ -279,11 +273,8 @@ const groupedLevelList = computed(() => {
   return Object.keys(groups).sort().map(letter => ({ letter, list: groups[letter] }))
 })
 
-// 右侧索引栏只显示有内容的字母
 const levelLetters = computed(() => groupedLevelList.value.map(g => g.letter))
 
-// 点字母 → 滚到对应分组（用 rect 差值算，不受嵌套定位影响）
-// 这里用普通对象存 DOM，不要用 ref：模板里 ref 会被自动解包，写 .value 反而会报 undefined
 const letterRefMap = {}
 const areaListRef = ref(null)
 const scrollToLetter = (letter) => {
@@ -294,7 +285,6 @@ const scrollToLetter = (letter) => {
   list.scrollTop = Math.max(0, offset)
 }
 
-// 右侧索引栏按住拖动时连续定位（微信通讯录那种手感）
 let lastLetterIdx = -1
 const locateByPointerY = (clientY, rect) => {
   const total = levelLetters.value.length
@@ -314,14 +304,13 @@ const onIndexTouchEnd = () => {
   lastLetterIdx = -1
 }
 
-// 切换层级 / 打开抽屉时，列表回到顶部，索引手势状态重置
 watch([areaLevel, areaDrawerVisible], () => {
   lastLetterIdx = -1
   nextTick(() => {
     if (areaListRef.value) areaListRef.value.scrollTop = 0
   })
 })
-// 当前层级里被选中的那一项
+
 const isLevelActive = (item) => {
   if (areaLevel.value === 0) return tempProvince.value?.id === item.id
   if (areaLevel.value === 1) return tempCity.value?.id === item.id
@@ -329,7 +318,6 @@ const isLevelActive = (item) => {
   return false
 }
 
-// 弹窗里的临时选择，回填 / 确认都用它
 const tempSelectedArea = computed(() => {
   const ids = []
   if (tempProvince.value) ids.push(tempProvince.value.id)
@@ -338,7 +326,6 @@ const tempSelectedArea = computed(() => {
   return ids.length ? ids : null
 })
 
-// 清空弹窗内的临时下钻状态
 const resetTempArea = () => {
   tempProvince.value = null
   tempCity.value = null
@@ -346,7 +333,6 @@ const resetTempArea = () => {
   areaLevel.value = 0
 }
 
-// 点某一项：省 → 进市；市 → 进区县（没有区县就停在市）；区县 → 选中
 const pickAreaItem = (item) => {
   if (areaLevel.value === 0) {
     tempProvince.value = item
@@ -368,7 +354,6 @@ const pickAreaItem = (item) => {
   }
 }
 
-// 面包屑回退
 const backToLevel = (level) => {
   if (level === 0) {
     tempProvince.value = null
@@ -389,7 +374,6 @@ const backToLevel = (level) => {
   }
 }
 
-// 回显：拼接省 / 市 / 区县名称
 const selectedAreaLabel = computed(() => {
   if (!selectedArea.value?.length || !areaOptions.value.length) return ''
   const ids = selectedArea.value
@@ -409,7 +393,6 @@ const selectedAreaLabel = computed(() => {
   return nameArr.join(' / ')
 })
 
-// 选中的城市 id / 区县 id，来自级联的层级位置，而不是“数组最后一项”
 const selectedCityId = computed(() => {
   const ids = selectedArea.value
   return ids && ids.length >= 2 ? Number(ids[1]) : null
@@ -430,7 +413,6 @@ const selectedDistrictLabel = computed(() => {
 
 const isCityMode = computed(() => !!selectedCityId.value)
 
-// 库里现在 244 条路线，无定位无选区时一次性拉全量点位太重，列表和绘图都做限流
 const LIST_LIMIT = 20
 const DRAW_LIMIT = 12
 const visibleRoutes = computed(() => nearRouteList.value.slice(0, LIST_LIMIT))
@@ -471,7 +453,6 @@ const emptyTip = computed(() => {
   return '暂无路线数据'
 })
 
-// 打开地区弹窗时，用当前已选地区回填下钻层级
 const openAreaDrawer = () => {
   tempProvince.value = null
   tempCity.value = null
@@ -500,12 +481,10 @@ const openAreaDrawer = () => {
   areaDrawerVisible.value = true
 }
 
-// 取消地区选择：丢弃弹窗里的临时选择
 const cancelArea = () => {
   areaDrawerVisible.value = false
 }
 
-// 确认地区选择：选地区就走城市/区县维度，不再用定位半径
 const confirmArea = () => {
   if (!tempSelectedArea.value) {
     ElMessage.warning('请先选择一个地区')
@@ -518,12 +497,10 @@ const confirmArea = () => {
   fetchNearRoute()
 }
 
-// 跳转路线详情
 const goRouteDetail = (routeId) => {
   router.push(`/detail/${routeId}`)
 }
 
-// 加载省市区树形数据 /area/tree
 const loadAreaTree = async () => {
   try {
     const res = await request.get('/area/tree')
@@ -549,7 +526,6 @@ const loadAreaTree = async () => {
   }
 }
 
-// 加载标签
 const loadTagList = async () => {
   try {
     const res = await request.get('/tag/list')
@@ -561,11 +537,6 @@ const loadTagList = async () => {
   }
 }
 
-/**
- * 获取路线推荐
- * - 选了城市/区县：只传 cityId，区县筛选在前端做（没有专属路线时可回退城市全部路线）
- * - 没选地区：按定位 + 半径，没定位就不带经纬度（返回全部路线）
- */
 const fetchNearRoute = async () => {
   loadingRoute.value = true
   const params = {}
@@ -593,7 +564,6 @@ const fetchNearRoute = async () => {
     list = []
   }
 
-  // 附近半径内没有路线时，用定位反解出的城市兜底，避免用户看到一片空白
   cityFallback.value = false
   if (!list.length && !selectedCityId.value && located.value
       && nearbyAreaIds.value && nearbyAreaIds.value.length >= 2) {
@@ -610,7 +580,6 @@ const fetchNearRoute = async () => {
     }
   }
 
-  // 区县优先：该区县有专属路线就只显示它；没有就回退为该城市的全部路线
   if (selectedDistrictId.value) {
     const matched = list.filter(r => Number(r.districtId) === selectedDistrictId.value)
     if (matched.length) {
@@ -625,10 +594,8 @@ const fetchNearRoute = async () => {
     districtFallback.value = false
   }
 
-  // 路线较多时自动收起列表，只留标题栏，把地图空间让出来；少量路线保持展开
   panelCollapsed.value = nearRouteList.value.length > 3
 
-  // 选中态校正：列表只剩一条时自动展开
   if (!nearRouteList.value.some(r => r.id === selectedRouteId.value)) {
     selectedRouteId.value = null
   }
@@ -640,8 +607,6 @@ const fetchNearRoute = async () => {
   loadingRoute.value = false
 }
 
-// 清空地图上所有路线覆盖物（“我的位置”标记单独管理，不受影响）
-// 详情模式：只画这一条路线，点位按顺序编号，当前点位高亮
 const renderDetailRoute = (points, activeIndex) => {
   if (!map || !AMap) return
   clearMapOverlays()
@@ -701,7 +666,6 @@ const renderDetailRoute = (points, activeIndex) => {
     overlays.push(marker)
   })
 
-  // 当前点位的气泡标签
   const active = valid[activeIndex]
   if (active && active.pointName) {
     const label = new AMap.Text({
@@ -728,7 +692,6 @@ const renderDetailRoute = (points, activeIndex) => {
   map.setFitView(overlays, false, [80, 40, 240, 70], 15)
 }
 
-// 从详情页进来：不按用户当前位置定位，直接展示该路线全部点位
 const enterDetailRoute = async () => {
   const id = route.query.detailId
   const idx = Number(route.query.pointIndex || 0)
@@ -749,7 +712,6 @@ const enterDetailRoute = async () => {
   }
 }
 
-// 详情模式下不显示筛选面板与路线推荐列表，只展示这一条路线
 const detailMode = computed(() => route.query.from === 'detail' && !!route.query.detailId)
 
 const clearMapOverlays = () => {
@@ -758,13 +720,12 @@ const clearMapOverlays = () => {
       if (o.remove) o.remove()
       else if (o.setMap) o.setMap(null)
     } catch (e) {
-      /* ignore */
+
     }
   })
   routeOverlays = []
 }
 
-// 定位失败/城市无数据时，把地图挪到城市中心
 const focusCityOnMap = () => {
   if (!map || !AMap) return
   const name = selectedCityLabel.value
@@ -782,7 +743,6 @@ const focusCityOnMap = () => {
   }
 }
 
-// 批量拿路线点位（带缓存）
 const loadPointsForRoutes = async (routes) => {
   const missing = routes.filter(r => !routePointsCache[r.id])
   if (!missing.length) return
@@ -800,7 +760,6 @@ const toPath = (points) => points
   .filter(p => p.longitude != null && p.latitude != null)
   .map(p => [Number(p.longitude), Number(p.latitude)])
 
-// 画路线：未选中的路线只画淡色轨迹，选中的路线高亮 + 编号地标 + 名称气泡
 const renderRoutesOnMap = async ({ fit = true } = {}) => {
   if (!map || !AMap) return
   clearMapOverlays()
@@ -811,7 +770,7 @@ const renderRoutesOnMap = async ({ fit = true } = {}) => {
     return
   }
   const selId = selectedRouteId.value
-  // 路线太多时只画当前选中那条，避免一次请求上百个 routePath
+
   const drawList = list.length <= DRAW_LIMIT ? list : list.filter(r => r.id === selId)
   await loadPointsForRoutes(drawList)
 
@@ -850,7 +809,6 @@ const renderRoutesOnMap = async ({ fit = true } = {}) => {
     }
   })
 
-  // 选中路线的编号地标：点击地标进详情页
   const sel = list.find(r => r.id === selId)
   if (sel) {
     const points = routePointsCache[sel.id] || []
@@ -904,23 +862,19 @@ const renderRoutesOnMap = async ({ fit = true } = {}) => {
   }
 }
 
-// 点击列表里的路线：展开该路线（不再直接跳详情）
 const selectRoute = (item) => {
   selectedRouteId.value = item.id
   renderRoutesOnMap({ fit: true })
 }
 
-// 标签切换
 const onTagChange = () => {
   fetchNearRoute()
 }
 
-// 手动刷新
 const refreshNearRoute = () => {
   fetchNearRoute()
 }
 
-// 画“我的位置”蓝点：地图还没完全就绪时高德内部会抛异常，这里单独兜住，不影响定位结果
 const drawMyLocation = (pos) => {
   if (!map || !AMap || !pos) return false
   try {
@@ -943,20 +897,18 @@ const drawMyLocation = (pos) => {
   }
 }
 
-// 地区名归一：去掉“省 / 市 / 区 / 县”等后缀再比对，兼容“广州市”与“广州”
 const stripAreaSuffix = (name) =>
   String(name || '').replace(/(特别行政区|自治区|自治州|自治县|自治旗|省|市|区|县|旗)$/, '')
 
 const sameAreaName = (a, b) => !!stripAreaSuffix(a) && stripAreaSuffix(a) === stripAreaSuffix(b)
 
-/** 用反解出的省市县名在地区树里找对应的 [provinceId, cityId, districtId] */
 const matchAreaIds = (provinceName, cityName, districtName) => {
   const list = areaOptions.value || []
   if (!list.length) return null
   const province = list.find(i => sameAreaName(i.label, provinceName))
   if (!province) return null
   const ids = [province.id]
-  // 直辖市：省与市同名，直接用省级节点的 children 当区县
+
   let city = (province.children || []).find(i => sameAreaName(i.label, cityName))
   if (!city && sameAreaName(province.label, cityName)) {
     city = { id: province.id, label: province.label, children: province.children || [] }
@@ -968,10 +920,6 @@ const matchAreaIds = (provinceName, cityName, districtName) => {
   return ids
 }
 
-/**
- * 经纬度反解当前所在地
- * 返回 { label: "广州市 · 花都区", ids: [省, 市, 区] }，失败返回 null
- */
 const resolveCurrentArea = (pos) => new Promise((resolve) => {
   let settled = false
   const done = (val) => {
@@ -992,7 +940,7 @@ const resolveCurrentArea = (pos) => new Promise((resolve) => {
       const label = [cityName, districtName].filter(Boolean).join(' · ') || provinceName
       done({ label, ids: matchAreaIds(provinceName, cityName, districtName) })
     })
-    // 反解偶发不回调，兜一个超时，别把定位流程卡住
+
     setTimeout(() => done(null), 2000)
   } catch (e) {
     console.warn('地址反解失败', e)
@@ -1000,10 +948,6 @@ const resolveCurrentArea = (pos) => new Promise((resolve) => {
   }
 })
 
-/**
- * 反解地名后回填（异步，不阻塞定位主流程）
- * 更新地区按钮文案；若附近没有路线，再用所在城市兜底拉一次
- */
 const applyCurrentArea = async (pos) => {
   const area = await resolveCurrentArea(pos)
   if (!area) {
@@ -1018,11 +962,6 @@ const applyCurrentArea = async (pos) => {
   }
 }
 
-/**
- * 精确定位失败时的兜底：用高德 IP 定位拿到当前城市
- * HBuilderX 内置浏览器等 WebView 不支持（或静默拒绝）浏览器地理定位，
- * 只能走 IP 城市定位，保证“自动定位当前所在地”在这些环境也能用
- */
 const lookupIpCity = () => new Promise((resolve) => {
   let settled = false
   const done = (val) => {
@@ -1043,7 +982,6 @@ const lookupIpCity = () => new Promise((resolve) => {
   }
 })
 
-// 把地图挪到某城市中心（IP 定位时没有精确坐标，用城市中心代替）
 const centerOnCity = (cityName) => {
   try {
     if (!geocoder) geocoder = new AMap.Geocoder({ city: '全国' })
@@ -1058,7 +996,6 @@ const centerOnCity = (cityName) => {
   }
 }
 
-/** 退化成“当前城市”模式（IP 定位时使用），返回是否成功 */
 const applyCityMode = (cityName) => {
   if (!cityName || !areaOptions.value.length) return false
   const province = areaOptions.value.find(p =>
@@ -1080,7 +1017,6 @@ const applyCityMode = (cityName) => {
   return true
 }
 
-// 精确定位失败后：先用 IP 城市兜底，仍失败再按需提示
 const fallbackToIpCity = async (auto) => {
   const ipCity = await lookupIpCity()
   if (ipCity && applyCityMode(ipCity)) return true
@@ -1088,16 +1024,11 @@ const fallbackToIpCity = async (auto) => {
   return false
 }
 
-/**
- * 定位
- * auto = true 表示进页面自动定位，失败时不弹提示，静默退回“全部路线”
- * 高德 Geolocation 会先试浏览器精确定位，失败再走 IP 城市定位
- */
 const locateUser = async (auto = false) => {
   if (!map || !AMap) return false
   locating.value = true
   locateFailed.value = false
-  // 兜底：浏览器拒绝授权/高德定位回调不来时，“正在定位…”不能一直挂着
+
   const guard = setTimeout(() => {
     if (locating.value) {
       locating.value = false
@@ -1125,11 +1056,11 @@ const locateUser = async (auto = false) => {
     currentLng.value = pos[0]
     currentLat.value = pos[1]
     located.value = true
-    // 定位后清掉地区选择，切到“附近”模式
+
     selectedArea.value = null
     resetTempArea()
     selectedRouteId.value = null
-    // 先立刻画定位点和拉附近路线，反解地名放后台异步做，不拖慢主流程
+
     drawMyLocation(pos)
     try {
       map.setZoomAndCenter(14, pos)
@@ -1148,7 +1079,6 @@ const locateUser = async (auto = false) => {
   }
 }
 
-// 点击定位按钮：清空地区选择，重新定位
 const getCurrentLocation = () => {
   if (route.query.targetLng && route.query.targetLat) {
     currentLng.value = Number(route.query.targetLng)
@@ -1164,7 +1094,6 @@ const getCurrentLocation = () => {
   locateUser(false)
 }
 
-// 初始化高德地图
 const initMap = async () => {
   try {
     window._AMapSecurityConfig = {
@@ -1189,7 +1118,7 @@ const fromDetail = computed(() => route.query.from === 'detail')
 
 const goBackToDetail = () => {
   const id = route.query.detailId
-  // 有历史就 true back（保留详情页原状态），没有就直接跳到详情页
+
   if (window.history.length > 1) {
     router.back()
   } else if (id) {
@@ -1199,19 +1128,18 @@ const goBackToDetail = () => {
   }
 }
 
-
 onMounted(async () => {
   await nextTick()
   await initMap()
-  // 来自详情页：只画该路线点位并定位到当前点位，不做用户定位
+
   if (detailMode.value) {
     await enterDetailRoute()
     return
   }
-  // 地区树 / 标签与定位并行加载，避免静态数据把定位拖慢
+
   loadAreaTree()
   loadTagList()
-  // ?locateMode=ip 可强制走 IP 城市定位（用于不支持地理定位的环境排查/兼容）
+
   const ok = route.query.locateMode === 'ip'
     ? await fallbackToIpCity(true)
     : await locateUser(true)
@@ -1223,7 +1151,7 @@ onMounted(async () => {
 onUnmounted(() => {
   clearMapOverlays()
   if (myLocationMarker) {
-    try { myLocationMarker.setMap(null) } catch (e) { /* ignore */ }
+    try { myLocationMarker.setMap(null) } catch (e) {  }
   }
   if (map) map.destroy()
 })
@@ -1240,10 +1168,7 @@ onUnmounted(() => {
   width: 100%;
   height: 100%;
 }
-/*
- * 高德版权标识（.amap-logo / .amap-copyright）是高德 API 注入的，条款要求必须可见，
- * 这里不隐藏，只整体抬到底部导航栏（60px）之上，避免被压住看不清
- */
+
 .amap-container :deep(.amap-logo) {
   bottom: 66px !important;
   z-index: 5 !important;
@@ -1290,7 +1215,7 @@ onUnmounted(() => {
   height: 40px !important;
   font-size: 14px;
 }
-/* 抽屉头部 */
+
 .drawer-header {
   display: flex;
   justify-content: space-between;
@@ -1306,7 +1231,7 @@ onUnmounted(() => {
   color: #333;
   font-weight: bold;
 }
-/* 单列逐级下钻地区选择器，适配 APP：不出横向滚动条 */
+
 :deep(.el-drawer__body) {
   padding: 0;
   overflow-x: hidden;
@@ -1347,7 +1272,7 @@ onUnmounted(() => {
   overflow-y: auto;
   overflow-x: hidden;
   padding: 6px 0 16px;
-  padding-right: 24px;   /* 给索引栏让位 */
+  padding-right: 24px;
   -webkit-overflow-scrolling: touch;
 }
 .area-group-letter {
@@ -1370,11 +1295,11 @@ onUnmounted(() => {
   color: #409eff;
   background: transparent;
   user-select: none;
-  touch-action: none;   /* 拖动索引时不要触发列表滚动 */
+  touch-action: none;
   padding: 8px 0;
 }
 .area-index span {
-  flex: 1;                 /* 字母自动均分高度，屏幕越矮越紧 */
+  flex: 1;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1422,7 +1347,7 @@ onUnmounted(() => {
   box-shadow: 0 4px 16px rgba(0, 0, 0, .1);
   transition: max-height .2s ease;
 }
-/* 收起态：只留标题一行 */
+
 .route-list-panel.collapsed {
   padding-bottom: 10px;
 }
@@ -1529,7 +1454,7 @@ onUnmounted(() => {
   color: #666;
   margin-top: 2px;
 }
-/* 详情模式：顶部路线信息条 */
+
 .detail-route-bar {
   position: absolute;
   top: 54px;
@@ -1619,7 +1544,7 @@ onUnmounted(() => {
   position: absolute;
   top: 12px;
   left: 12px;
-  z-index: 30;                 /* 要高于地图容器和筛选面板 */
+  z-index: 30;
   display: flex;
   align-items: center;
   gap: 4px;

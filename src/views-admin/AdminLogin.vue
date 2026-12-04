@@ -1,9 +1,8 @@
 <template>
   <div class="login-container">
-    <!-- 1. CityWalk 路线图背景 -->
+
     <div class="bg-image"></div>
 
-    <!-- 2. 动态 SVG 路线层：叠加在背景图上 -->
     <svg class="bg-svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
       <defs>
         <linearGradient id="lineGrad1" x1="0%" y1="0%" x2="100%" y2="0%">
@@ -12,7 +11,6 @@
         </linearGradient>
       </defs>
 
-      <!-- 主动态路线 -->
       <path
         class="city-path path-main"
         d="M-80,340 C160,280 300,460 520,400 C700,340 860,500 1080,440 C1260,390 1380,480 1520,450"
@@ -21,7 +19,6 @@
         fill="none"
       />
 
-      <!-- 辅助动态路线 -->
       <path
         class="city-path path-sub"
         d="M-60,520 C180,460 340,600 580,540 C760,490 920,620 1160,560 C1320,520 1440,600 1540,580"
@@ -31,18 +28,15 @@
         opacity="0.35"
       />
 
-      <!-- 定位点 -->
       <circle class="dot dot-1" cx="220" cy="310" r="5" fill="#fff" />
       <circle class="dot dot-2" cx="540" cy="400" r="4" fill="#93C5FD" />
       <circle class="dot dot-3" cx="900" cy="440" r="6" fill="#fff" />
       <circle class="dot dot-4" cx="1240" cy="420" r="4" fill="#BFDBFE" />
 
-      <!-- 装饰光晕 -->
       <circle class="glow glow-1" cx="1180" cy="200" r="140" fill="#60A5FA" opacity="0.18" />
       <circle class="glow glow-2" cx="200" cy="720" r="200" fill="#3B82F6" opacity="0.14" />
     </svg>
 
-    <!-- 3. 页面内容 -->
     <div class="brand-area">
       <h1 class="title">CityWalk 城市漫步</h1>
       <p class="sub-title">后台管理登录</p>
@@ -132,7 +126,6 @@ const loginForm = ref({
 const loginFormRef = ref(null)
 const registerFormRef = ref(null)
 
-// 当前表单：登录 / 注册
 const mode = ref('login')
 const registerForm = ref({
   username: '',
@@ -140,14 +133,12 @@ const registerForm = ref({
   confirmPassword: ''
 })
 
-// 是否勾选隐私协议
 const agreeProtocol = ref(false)
 
 const switchMode = (target) => {
   mode.value = target
 }
 
-// 管理员注册
 const handleRegister = async () => {
   const username = (registerForm.value.username || '').trim()
   const password = registerForm.value.password || ''
@@ -178,7 +169,7 @@ const handleRegister = async () => {
     const res = await request.post('/admin/register', { username, password })
     if (res && res.code === 200) {
       ElMessage.success('注册成功，请用新账号登录')
-      // 注册完顺手把用户名带到登录表单，少填一次
+
       loginForm.value.username = username
       loginForm.value.password = ''
       registerForm.value = { username: '', password: '', confirmPassword: '' }
@@ -192,29 +183,25 @@ const handleRegister = async () => {
 }
 
 const handleLogin = async () => {
-  // 1. 判断账号密码不能为空
+
   if (!loginForm.value.username || !loginForm.value.password) {
     ElMessage.warning('请输入用户名和密码')
     return
   }
 
-  // 2. 判断必须勾选隐私协议
   if (!agreeProtocol.value) {
     ElMessage.warning('请先勾选同意隐私协议')
     return
   }
 
-  // 3. 发送请求
   try {
     const res = await request.post('/admin/login', loginForm.value)
     console.log('后端返回的完整数据：', res)
     if (res && res.code === 200 && res.data && res.data.token) {
       ElMessage.success('登录成功')
 
-      // 管理员 JWT 存在 adminToken 里，request.js 只对 /admin/* 使用它
       localStorage.setItem('adminToken', res.data.token)
-      
-      // 跳转到后台首页
+
       router.push('/admin/dashboard')
     } else {
       ElMessage.error(res?.msg || res?.message || '账号或密码错误')
@@ -238,7 +225,6 @@ const handleLogin = async () => {
   box-sizing: border-box;
 }
 
-/* 路线图背景 */
 .bg-image {
   position: absolute;
   inset: 0;
@@ -248,7 +234,6 @@ const handleLogin = async () => {
   z-index: 0;
 }
 
-/* 背景遮罩，增强文字可读性 */
 .login-container::before {
   content: '';
   position: absolute;
@@ -257,7 +242,6 @@ const handleLogin = async () => {
   z-index: 1;
 }
 
-/* SVG 动态路线层 */
 .bg-svg {
   position: absolute;
   inset: 0;
@@ -267,7 +251,6 @@ const handleLogin = async () => {
   pointer-events: none;
 }
 
-/* 路线流动画 */
 .city-path {
   stroke-dasharray: 1400;
   stroke-dashoffset: 1400;
@@ -294,7 +277,6 @@ const handleLogin = async () => {
   }
 }
 
-/* 定位点呼吸 */
 .dot {
   transform-origin: center;
   animation: dotPulse 3s ease-in-out infinite;
@@ -327,7 +309,6 @@ const handleLogin = async () => {
   }
 }
 
-/* 光晕漂浮 */
 .glow {
   animation: floatCircle 12s ease-in-out infinite;
 }
@@ -349,7 +330,6 @@ const handleLogin = async () => {
   }
 }
 
-/* 标题区域 */
 .brand-area {
   position: relative;
   z-index: 3;
@@ -373,7 +353,6 @@ const handleLogin = async () => {
   opacity: 0.9;
 }
 
-/* 登录卡片 */
 .login-box {
   position: relative;
   z-index: 3;
@@ -392,7 +371,6 @@ const handleLogin = async () => {
   box-shadow: 0 26px 55px rgba(15, 35, 80, 0.48);
 }
 
-/* Tab */
 .tab-wrap {
   display: flex;
   border-bottom: 1px solid #eef2ff;
@@ -415,7 +393,6 @@ const handleLogin = async () => {
   border-bottom: 2px solid #2563eb;
 }
 
-/* 表单 */
 .login-form {
   width: 100%;
 }
@@ -442,7 +419,6 @@ const handleLogin = async () => {
   transform: translateY(0);
 }
 
-/* 协议区域 */
 .agree-wrap {
   margin-top: 16px;
   font-size: 13px;
@@ -471,7 +447,6 @@ const handleLogin = async () => {
   color: #94a3b8;
 }
 
-/* 入场动画 */
 @keyframes fadeDown {
   from {
     opacity: 0;

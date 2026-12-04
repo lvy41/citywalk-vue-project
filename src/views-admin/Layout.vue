@@ -1,6 +1,6 @@
 <template>
   <el-container class="admin-layout">
-    <!-- 左侧侧边栏 -->
+
     <el-aside width="220px" class="sidebar">
       <div class="logo">
         <span>🚶 CityWalk</span> 管理后台
@@ -38,9 +38,8 @@
       </el-menu>
     </el-aside>
 
-    <!-- 右侧内容 -->
     <el-container>
-      <!-- 顶部 Header -->
+
       <el-header class="header">
         <div class="header-left">
           <el-breadcrumb separator="/">
@@ -54,7 +53,6 @@
         </div>
       </el-header>
 
-      <!-- 核心内容区 -->
       <el-main class="main-content">
         <router-view />
       </el-main>
@@ -82,7 +80,6 @@ const logout = () => {
   overflow: hidden;
 }
 
-/* 侧边栏设计 */
 .sidebar {
   background-color: #FFF6F0;
   box-shadow: 2px 0 8px rgba(255, 154, 68, 0.05);
@@ -114,7 +111,6 @@ const logout = () => {
   box-shadow: 0 4px 12px rgba(252, 96, 118, 0.3);
 }
 
-/* 顶部 Header 设计 */
 .header {
   background-color: #fff;
   display: flex;
@@ -132,7 +128,6 @@ const logout = () => {
   color: #909399;
 }
 
-/* 主内容区背景色 */
 .main-content {
   background-color: #F7F8FA;
   padding: 0;

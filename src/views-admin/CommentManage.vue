@@ -5,7 +5,6 @@
       <span class="sub-title">审核用户互动，清理不良违规评论</span>
     </div>
 
-    <!-- 表格卡片 -->
     <div class="dopa-card">
       <el-table :data="commentList" style="width: 100%" stripe>
         <el-table-column prop="id" label="评论ID" width="80" align="center" />
@@ -46,7 +45,6 @@ import { ElMessage } from 'element-plus'
 
 const commentList = ref([])
 
-// 加载数据（核心修正：路径去掉 /api）
 const loadData = async () => {
   try {
     const res = await request.get('/admin/comment/list')
@@ -58,18 +56,16 @@ const loadData = async () => {
   }
 }
 
-// 删除评论
 const delComment = async (id) => {
   try {
     const res = await request.delete(`/admin/comment/delete/${id}`)
     ElMessage.success('评论已删除')
-    loadData() // 刷新列表
+    loadData()
   } catch (error) {
     ElMessage.error('删除失败')
   }
 }
 
-// 格式化时间：后端返回带 Z 的 UTC 串，需按本地时区（UTC+8）解析后再格式化
 const formatTime = (timeStr) => {
   if (!timeStr) return ''
   const d = new Date(typeof timeStr === 'string' ? timeStr.replace(' ', 'T') : timeStr)

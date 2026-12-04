@@ -1,6 +1,6 @@
 <template>
   <div class="checkin-page">
-    <!-- 顶部 -->
+
     <div class="ck-header">
       <button class="ck-back" @click="goBack" aria-label="返回">
         <el-icon><ArrowLeft /></el-icon>
@@ -11,7 +11,6 @@
       </div>
     </div>
 
-    <!-- 进度 -->
     <div class="ck-progress">
       <div class="ck-progress-text">
         <span>已打卡 <b>{{ checkedIds.length }}</b> / {{ points.length }}</span>
@@ -23,7 +22,6 @@
       <div class="ck-tip">到达点位附近（200 米内）才能打卡，全部完成后获得奖杯</div>
     </div>
 
-    <!-- 点位列表 -->
     <div v-if="loading" class="ck-loading">加载中...</div>
     <div v-else class="ck-list">
       <div
@@ -68,7 +66,6 @@
       </div>
     </div>
 
-    <!-- 底部结算 -->
     <div class="ck-footer">
       <el-button
         type="primary"
@@ -81,7 +78,6 @@
       </el-button>
     </div>
 
-    <!-- 奖杯弹窗：打卡点位奖杯 / 闯关奖杯 -->
     <TrophyDialog
       v-model="trophyVisible"
       :trophies="newTrophies"
@@ -90,7 +86,7 @@
       :subtitle="trophySubtitle"
       @close="closeTrophy"
     />
-    <!-- 成就弹窗：累计次数达到 10/20/50 时解锁称号 -->
+
     <AchievementDialog
       v-model="achVisible"
       :achievements="newAchievements"
@@ -127,17 +123,15 @@ const trophyVisible = ref(false)
 const trophyNo = ref(1)
 const newTrophies = ref([])
 const trophySubtitle = ref('')
-// 成就（称号）弹窗：累计数量到门槛才弹，排在奖杯弹窗之后
+
 const achVisible = ref(false)
 const newAchievements = ref([])
 const pendingAchievements = ref([])
 
-// 打卡照片：pointId -> data URL（可选，未上传则画廊用占位图）
 const pointPhotos = ref({})
 const photoInput = ref(null)
 const pendingPhotoPoint = ref(null)
 
-// 根据打卡返回统一处理奖杯弹窗：单点打卡只发点位奖杯，打完所有点位再加闯关奖杯
 const applyTrophyResult = (data) => {
   const earned = Array.isArray(data.newTrophies) ? data.newTrophies : []
   const achievements = Array.isArray(data.newAchievements) ? data.newAchievements : []
@@ -185,7 +179,7 @@ const loadDetail = async () => {
 }
 
 const loadStatus = async () => {
-  // 进度以「我的打卡路线副本」里的 points 为准
+
   if (await ensureMyRoute()) {
     checkedIds.value = myPoints.value.filter(pt => pt.checked).map(pt => pt.pointId)
   } else {
@@ -194,7 +188,6 @@ const loadStatus = async () => {
   finished.value = points.value.length > 0 && checkedIds.value.length >= points.value.length
 }
 
-// 浏览器定位（10 秒超时），失败返回 null
 const getPosition = () => new Promise((resolve) => {
   if (!navigator.geolocation) return resolve(null)
   let done = false
@@ -227,7 +220,6 @@ const haversine = (lat1, lng1, lat2, lng2) => {
   return 2 * Math.asin(Math.sqrt(a)) * R
 }
 
-// 我的打卡路线副本：同一首页路线只生成一条，create 接口幂等
 const myRouteId = ref(null)
 const myPoints = ref([])
 
@@ -246,7 +238,6 @@ const ensureMyRoute = async () => {
   return false
 }
 
-// 用副本里的点位序号（index 从 0 开始）提交打卡，image 为可选打卡照片，lng/lat 为当前定位
 const submitPoint = async (p, image, lng, lat, demo) => {
   if (!(await ensureMyRoute())) {
     ElMessage.error('打卡路线副本创建失败，请稍后重试')
@@ -260,7 +251,6 @@ const submitPoint = async (p, image, lng, lat, demo) => {
   return checkinRoutePointAPI(myRouteId.value, index, image, lng, lat, demo)
 }
 
-// 压缩本地照片为 data URL，限制最长边 1000、JPEG 0.82，避免快照过大
 const compressImage = (file) => new Promise((resolve, reject) => {
   if (!file.type.startsWith('image/')) { reject(new Error('仅支持图片文件')); return }
   const reader = new FileReader()
@@ -359,7 +349,7 @@ const onCheckin = async (p, isDemo = false) => {
     }
   } catch (e) {
     if (e && e !== 'cancel' && e !== 'close') {
-      // 业务错误信息已由请求拦截器提示
+
     }
   } finally {
     checkingId.value = null
@@ -381,14 +371,14 @@ const goToMap = (p, index) => {  router.push({
 
 const closeTrophy = () => {
   trophyVisible.value = false
-  // 有成就解锁时，先弹成就；否则通关直接跳打卡记录
+
   if (pendingAchievements.value.length) {
     newAchievements.value = pendingAchievements.value
     pendingAchievements.value = []
     achVisible.value = true
     return
   }
-  // 通关后才跳到打卡记录；只拿到点位奖杯时留在本页继续打卡
+
   if (finished.value) router.push('/record')
 }
 
@@ -404,7 +394,7 @@ onMounted(async () => {
     try {
       const res = await getTrophyAPI()
       if (res.code === 200 && res.data) trophyNo.value = res.data.trophyCount
-    } catch (e) { /* ignore */ }
+    } catch (e) {  }
   }
 })
 </script>

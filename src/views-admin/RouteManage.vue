@@ -5,7 +5,6 @@
       <span class="sub-title">查看并管理所有用户发布的 CityWalk 路线</span>
     </div>
 
-    <!-- 状态筛选 -->
     <div class="filter-tabs">
       <span
         v-for="t in tabs"
@@ -18,7 +17,6 @@
       </span>
     </div>
 
-    <!-- 搜索栏 -->
     <div class="search-bar">
       <el-select v-model="cityFilter" placeholder="全部城市" clearable filterable style="width: 200px;">
         <el-option v-for="c in cityOptions" :key="c.id" :label="c.cityName" :value="c.cityName" />
@@ -27,7 +25,6 @@
       <el-button type="primary" class="dopa-btn" @click="loadData">查询</el-button>
     </div>
 
-    <!-- 表格卡片 -->
     <div class="dopa-card">
       <el-table :data="filteredData" style="width: 100%" stripe empty-text="这个分类下还没有路线">
         <el-table-column prop="id" label="ID" width="80" align="center" />
@@ -78,7 +75,6 @@
       </el-table>
     </div>
 
-    <!-- 详情弹窗 -->
     <el-dialog
       v-model="detailVisible"
       title="路线详情"
@@ -87,7 +83,7 @@
       destroy-on-close
     >
       <div v-loading="detailLoading" class="detail-body">
-        <!-- 封面 + 基本信息 -->
+
         <div class="detail-hero">
           <div class="hero-cover">
             <img v-if="imgOk(detailCover)" :src="detailCover" alt="路线封面" @error="onImgError" />
@@ -108,20 +104,17 @@
           </div>
         </div>
 
-        <!-- 数据概览 -->
         <div class="stat-row">
           <div class="stat-box"><b>{{ curRow.likeCount || 0 }}</b><span>点赞</span></div>
           <div class="stat-box"><b>{{ curRow.collectCount || 0 }}</b><span>收藏</span></div>
           <div class="stat-box"><b>{{ pointList.length }}</b><span>打卡点</span></div>
         </div>
 
-        <!-- 简介 -->
         <div class="detail-section">
           <h4 class="section-head">路线简介</h4>
           <p class="detail-desc">{{ curRow.description || '作者没有填写简介' }}</p>
         </div>
 
-        <!-- 打卡点 -->
         <div class="detail-section">
           <h4 class="section-head">途径打卡点（{{ pointList.length }}）</h4>
           <div v-if="!pointList.length" class="empty-points">这条路线还没有打卡点数据</div>
@@ -149,7 +142,6 @@
           </div>
         </div>
 
-        <!-- 评论区 -->
         <div class="detail-section">
           <h4 class="section-head">评论区（{{ detailComments.length }}）</h4>
           <div v-if="!detailComments.length" class="empty-points">这条路线还没有评论</div>
@@ -206,12 +198,12 @@ const cityOptions = ref([])
 const tableData = ref([])
 const detailVisible = ref(false)
 const curRow = ref({})
-// 详情接口拿到的点位与标签
+
 const detailLoading = ref(false)
 const detailPoints = ref([])
 const detailTags = ref([])
 const detailComments = ref([])
-// all / 0 待审核 / 1 已上线 / 2 已下架
+
 const activeStatus = ref('all')
 
 const tabs = computed(() => {
@@ -227,10 +219,9 @@ const tabs = computed(() => {
 
 const switchTab = (v) => { activeStatus.value = v }
 
-// 加载数据 (核心修正：路径去掉了 /api，直接匹配你的后端接口)
 const loadData = async () => {
   try {
-    // ✅ 正确路径：request.js 里已经配了 /api 前缀
+
     const res = await request.get('/admin/route/list')
     tableData.value = res && Array.isArray(res.data) ? res.data : []
   } catch (error) {
@@ -238,7 +229,6 @@ const loadData = async () => {
   }
 }
 
-// 标准城市列表（与发布页城市选择同源）
 const loadCityOptions = async () => {
   try {
     const res = await getCityListAPI()
@@ -248,7 +238,6 @@ const loadCityOptions = async () => {
   }
 }
 
-// 前端本地过滤：先按状态分类，再按关键词；"全部"里待审核排最前
 const filteredData = computed(() => {
   let list = tableData.value
   if (activeStatus.value !== 'all') {
@@ -265,7 +254,7 @@ const filteredData = computed(() => {
       (item.publisherName || '').includes(k)
     )
   }
-  // 待审核优先展示，其余按 id 倒序（新发布在前）
+
   return [...list].sort((a, b) => {
     const pa = a.auditStatus === 0 ? 0 : 1
     const pb = b.auditStatus === 0 ? 0 : 1
@@ -274,7 +263,6 @@ const filteredData = computed(() => {
   })
 })
 
-// ==================== 路线详情 ====================
 const statusMeta = computed(() => {
   const s = curRow.value.auditStatus
   if (s === 0) return { text: '待审核', type: 'info' }
@@ -283,9 +271,8 @@ const statusMeta = computed(() => {
   return { text: '状态未知', type: 'info' }
 })
 
-// 封面 / 点位图只认 http 或 base64 data URL，避免脏数据裂图
 const isImage = (v) => /^(http|data:image)/.test(String(v || ''))
-// 图片地址可能已失效（外链过期、本地文件被删），加载失败时记下来降级成占位图标
+
 const brokenImgs = ref({})
 const onImgError = (e) => {
   const src = e && e.target && e.target.getAttribute && e.target.getAttribute('src')
@@ -295,7 +282,6 @@ const imgOk = (url) => !!url && !brokenImgs.value[url]
 const detailCover = computed(() => (isImage(curRow.value.coverImage) ? curRow.value.coverImage : ''))
 const pointImg = (p) => (isImage(p.imageUrl) ? p.imageUrl : '')
 
-// 列表里的时间形如 2026-11-18T08:28:48.000Z，按本地时区展示
 const formatTime = (val) => {
   if (!val) return '-'
   const d = new Date(val)
@@ -304,7 +290,6 @@ const formatTime = (val) => {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`
 }
 
-// 点位 description 是「地址：xx；建议到达 09:00；通勤：步行；看点：xx；介绍：xx」拼装文本，这里拆开展示
 const parsePointDesc = (raw) => {
   const text = String(raw || '').trim()
   const out = { address: '', time: '', transport: '', tip: '', desc: '' }
@@ -338,7 +323,6 @@ const pointList = computed(() =>
   detailPoints.value.map(p => ({ ...p, parsed: parsePointDesc(p.description) }))
 )
 
-// 评论区：parentId 为 0 的是一级评论，其余按父评论挂到 replies 上（只做一层楼中楼）
 const commentTree = computed(() => {
   const all = detailComments.value
   const roots = all.filter(c => !c.parentId)
@@ -358,7 +342,7 @@ const openDetail = async (row) => {
   detailVisible.value = true
   detailLoading.value = true
   try {
-    // 后台专用详情接口：不过滤审核状态，待审核/已下架路线也能看到完整内容
+
     const res = await request.get(`/admin/route/detail/${row.id}`)
     const vo = res && res.data
     if (res && res.code === 200 && vo) {
@@ -368,7 +352,7 @@ const openDetail = async (row) => {
       detailPoints.value = Array.isArray(vo.points) ? vo.points : []
       detailTags.value = Array.isArray(vo.tags) ? vo.tags : []
     }
-    // 评论区单独拉一次，失败不影响详情主体
+
     await loadComments(row.id)
   } catch (error) {
     ElMessage.warning('详情加载失败，仅展示列表里的基础信息')
@@ -386,13 +370,11 @@ const loadComments = async (routeId) => {
   }
 }
 
-// 弹窗内直接审核：复用列表的审核逻辑，成功后关闭弹窗并刷新列表
 const auditFromDialog = async (status) => {
   await auditRoute(curRow.value.id, status)
   detailVisible.value = false
 }
 
-// 审核：1=通过上线，2=下架
 const auditRoute = async (id, status) => {
   try {
     const res = await request.put(`/admin/route/audit/${id}/${status}`)
@@ -403,12 +385,11 @@ const auditRoute = async (id, status) => {
   }
 }
 
-// 删除路线 (核心修正：路径去掉了 /api)
 const delRoute = async (id) => {
   try {
-    const res = await request.delete(`/admin/route/delete/${id}`) // ✅ 对应后端 @DeleteMapping("/route/delete/{id}")
+    const res = await request.delete(`/admin/route/delete/${id}`)
     ElMessage.success('路线已删除')
-    loadData() // 刷新列表
+    loadData()
   } catch (error) {
     ElMessage.error('删除失败')
   }
@@ -423,7 +404,7 @@ onMounted(() => {
 </script>
 
 <style scoped>
-/* 多巴胺风格 */
+
 .manage-page { padding: 24px; background: #F7F8FA; min-height: calc(100vh - 60px); }
 .page-header { margin-bottom: 20px; }
 .page-header h2 { margin: 0 0 8px 0; font-size: 24px; color: #303133; font-weight: 800; }
@@ -484,7 +465,6 @@ onMounted(() => {
 :deep(.el-table) { border-radius: 12px; overflow: hidden; }
 .route-name { font-weight: bold; color: #303133; }
 
-/* ==================== 路线详情弹窗 ==================== */
 .detail-body { min-height: 120px; }
 .detail-hero { display: flex; gap: 18px; }
 .hero-cover {
@@ -586,7 +566,6 @@ onMounted(() => {
 
 .dialog-footer { display: flex; justify-content: flex-end; gap: 8px; }
 
-/* 评论区 */
 .comment-list { display: flex; flex-direction: column; gap: 10px; }
 .comment-item { background: #FAFAFB; border: 1px solid #EFEFF2; border-radius: 10px; padding: 10px 12px; }
 .comment-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }

@@ -101,7 +101,6 @@ const submit = async () => {
     return
   }
 
-  // 对接后端：PUT /api/user/password（字段名必须是 oldPassword / newPassword）
   submitting.value = true
   try {
     await changePasswordAPI({
@@ -112,7 +111,7 @@ const submit = async () => {
     userStore.clearUser()
     router.replace('/login')
   } catch (e) {
-    // 后端抛出的错误文案（如"原密码不正确"）已由 request 拦截器提示
+
     console.warn('修改密码失败', e)
   } finally {
     submitting.value = false
