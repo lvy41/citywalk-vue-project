@@ -1,7 +1,7 @@
 <template>
   <div class="detail-page">
     <div class="img-box">
-      <!-- 返回按钮：浮在封面上的胶囊按钮，回退上一页；无历史时回首页 -->
+
       <div class="back-btn" @click="goBack">
         <span class="back-arrow">‹</span>
         <span class="back-text">返回</span>
@@ -10,7 +10,7 @@
       <img class="route-img" :src="routeInfo.coverImage || '/pictures/Myback.jpg'" alt="" @error="onCoverError($event)" />
     </div>
     <div class="detail-content">
-      <!-- 路线基础信息 -->
+
       <div class="info-block">
         <h2 class="title">{{ routeInfo.routeName }}</h2>
         <div class="meta-row">
@@ -25,7 +25,7 @@
           <img class="author-avatar" :src="routeInfo.authorAvatar || '/pictures/Myback.jpg'" alt="" @error="onCoverError($event)" />
           <span class="author-name">创作者：{{ routeInfo.authorName }}</span>
         </div>
-        <!-- 点赞条：真实调用后端 /route/like，点赞数据会进「我的点赞」 -->
+
         <div class="like-bar">
           <div class="like-btn" :class="{ liked }" @click="handleLike">
             <span class="like-icon">{{ liked ? '❤️' : '🤍' }}</span>
@@ -36,7 +36,7 @@
             <span class="like-text">{{ collected ? '已收藏' : '收藏' }} {{ collectCount }}</span>
           </div>
         </div>
-        <!-- 打卡入口：整条路线一个入口，进入后逐点位打卡 -->
+
         <div class="checkin-entry">
           <el-button type="primary" round class="checkin-btn" @click="goCheckin">
             {{ entryText }}
@@ -48,12 +48,12 @@
           <p>{{ routeInfo.description }}</p>
         </div>
       </div>
-      <!-- 内嵌预览小地图 -->
+
       <div class="map-preview-block">
         <div class="sub-title">路线轨迹预览</div>
         <div id="mini-map" class="mini-map"></div>
       </div>
-      <!-- 打卡点有序列表 -->
+
       <div class="point-block">
         <div class="sub-title">打卡点位（行走顺序）</div>
         <div class="point-item" v-for="(p,index) in pointList" :key="p.id">
@@ -71,7 +71,7 @@
           </div>
         </div>
       </div>
-      <!-- 评论区 -->
+
       <div class="comment-block">
         <div class="sub-title">用户评论</div>
         <div class="c-input-row">
@@ -168,9 +168,9 @@
         </div>
       </div>
     </div>
-    <!-- 底部留白，避开tab -->
+
     <div class="bottom-space"></div>
-    <!-- 全局底部Tab导航，和Home、Map完全统一 -->
+
     <div class="tab-bar">
       <div class="tab-item" :class="{active: $route.path === '/home'}" @click="$router.push('/home')">
         <div class="tab-icon">🏠</div>
@@ -194,7 +194,6 @@
       </div>
     </div>
 
-    <!-- 点赞 / 评论后的成就弹窗（累计到门槛才弹） -->
     <AchievementDialog
       v-model="detailAchVisible"
       :achievements="detailAchievements"
@@ -217,9 +216,9 @@ const router = useRouter()
 const route = useRoute()
 const userStore = useUserStore()
 const currentUserId = computed(() => userStore.userInfo?.id ?? null)
-//【重点：从params拿id，适配 /detail/:id】
+
 const routeId = ref(Number(route.params.id))
-// 返回：有上一页历史就回退，没有则回首页，避免直接打开详情页时按钮点了没反应
+
 const goBack = () => {
   if (window.history.length > 1) {
     router.back()
@@ -229,7 +228,7 @@ const goBack = () => {
 }
 let miniMap = null
 let miniPolyline = null
-// 路线详情数据
+
 const routeInfo = ref({})
 const pointList = ref([])
 const commentText = ref("")
@@ -253,7 +252,7 @@ const emojiList = [
 ]
 const likeCount = ref(0)
 const liked = ref(false)
-// 点赞 / 评论后的成就弹窗（只在累计到 10/20/50 时出现）
+
 const detailAchVisible = ref(false)
 const detailAchievements = ref([])
 
@@ -265,7 +264,7 @@ const showAchievementIfAny = (res) => {
 }
 const collectCount = ref(0)
 const collected = ref(false)
-// 当前用户在这条路线已打卡的点位 id
+
 const checkedPointIds = ref([])
 const authorUid = computed(() => routeInfo.value.authorId || routeInfo.value.userId || null)
 const topComments = computed(() => commentList.value.filter(c => !c.parentId || Number(c.parentId) === 0))
@@ -304,7 +303,7 @@ const goUserProfile = (uid) => {
   router.push(`/user/${uid}`)
 }
 const loadCheckinStatus = async () => {
-  // 详情页无需登录即可访问，未登录时不请求打卡进度（该接口需要登录）
+
   if (!localStorage.getItem('token')) {
     checkedPointIds.value = []
     return
@@ -317,7 +316,7 @@ const loadCheckinStatus = async () => {
     checkedPointIds.value = []
   }
 }
-// mock模拟数据（后端接口未就绪演示用）
+
 const mockDetailData = {
   id:1001,
   routeName:"老城人文漫步",
@@ -334,7 +333,7 @@ const mockDetailData = {
     {id:3,pointName:"北京路",longitude:113.2704,latitude:23.1234,imageUrl:"https://picsum.photos/id/25/200/120",description:"千年古道，老牌商业步行街"}
   ]
 }
-// 评论列表：走 /route/comment/list（未登录也能读）
+
 const loadComments = async () => {
   try {
     const res = await getRouteCommentsAPI(routeId.value)
@@ -354,8 +353,7 @@ const focusTargetComment = async () => {
   startReply(target)
   document.getElementById(`comment-${targetId}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })
 }
-// 加载详情
-// 封面/点位图加载失败时退回默认图，不显示破图
+
 const onCoverError = (e) => {
   const img = e.target
   if (img && img.dataset.fallback === '1') return
@@ -394,7 +392,7 @@ const loadDetail = async () => {
     await initMiniMap(mockDetailData.points)
   }
 }
-//初始化内嵌预览小地图
+
 const initMiniMap = async (points)=>{
   const AMap = await load({
     key: import.meta.env.VITE_AMAP_KEY,
@@ -415,7 +413,7 @@ const initMiniMap = async (points)=>{
   miniMap.add(miniPolyline)
   miniMap.setFitView(miniPolyline)
 }
-//跳转到地图页面：定位到当前点位，并让地图把整条路线的点位都画出来
+
 const goToMap = (point, index) => {
   router.push({
     path: '/map',
@@ -429,7 +427,7 @@ const goToMap = (point, index) => {
     }
   })
 }
-//收藏 / 取消收藏（写入 route_favorite，我的收藏页可查到）
+
 const handleCollect = async ()=>{
   try{
     if(collected.value){
@@ -448,7 +446,7 @@ const handleCollect = async ()=>{
     ElMessage.warning("请先登录后再收藏")
   }
 }
-//点赞 / 取消点赞（写入 route_like，我的点赞页可查到）
+
 const handleLike = async ()=>{
   try{
     if(liked.value){
@@ -494,7 +492,6 @@ const insertEmoji = (emoji) => {
   }
 }
 
-// 删除权限：以后端 canDelete 为准，本人评论做前端兜底（防止状态缺失导致按钮不显示）
 const canDeleteOf = (comment) => {
   if (!comment) return false
   if (comment.canDelete) return true
@@ -512,7 +509,6 @@ const toggleCommentLike = async (comment) => {
   }
 }
 
-//提交评论/回复
 const submitComment = async () => {
   const content = replyingTo.value ? replyText.value.trim() : commentText.value.trim()
   if (!content) {
@@ -544,7 +540,6 @@ const submitComment = async () => {
   }
 }
 
-// 删除评论（仅路线发布者或本人，后端二次校验）
 const removeComment = async (comment, root) => {
   try {
     await ElMessageBox.confirm('确定删除这条评论吗？', '提示', { type: 'warning', confirmButtonText: '删除', cancelButtonText: '取消' })
@@ -582,7 +577,7 @@ onUnmounted(()=>{
   min-height:100vh;
   padding-bottom:70px;
 }
-/* 封面：固定 16:9 比例，任何尺寸图片都用 object-fit 裁切填满，不再按原图比例撑高 */
+
 .img-box{
   position:relative;
   width:100%;
@@ -598,7 +593,7 @@ onUnmounted(()=>{
   object-fit:contain;
   object-position:center;
 }
-/* 顶部渐变遮罩，保证白色返回按钮在浅色图片上也看得清 */
+
 .img-mask{
   position:absolute;
   top:0;
@@ -609,7 +604,7 @@ onUnmounted(()=>{
   pointer-events:none;
   z-index:1;
 }
-/* 返回按钮：半透明胶囊 + 毛玻璃 */
+
 .back-btn{
   position:absolute;
   top:12px;
@@ -688,7 +683,7 @@ onUnmounted(()=>{
   text-overflow:ellipsis;
   white-space:nowrap;
 }
-/* 点赞条 */
+
 .like-bar{
   display:flex;
   justify-content:flex-end;
@@ -723,7 +718,7 @@ onUnmounted(()=>{
 .like-icon{
   font-size:15px;
 }
-/* 打卡入口 */
+
 .checkin-entry{
   margin:10px 0 2px;
   text-align:center;
@@ -1115,7 +1110,7 @@ onUnmounted(()=>{
 .bottom-space{
   height:70px;
 }
-/*底部tab，和Home、Map完全一致 */
+
 .tab-bar{
   position:fixed;
   bottom:0;

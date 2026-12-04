@@ -1,6 +1,6 @@
 <template>
   <div class="page-edit-user">
-    <!-- 修改这里头部，和其他页面统一 -->
+
     <div class="page-header">
       <div class="back" @click="$router.back()">
         <el-icon><ArrowLeft /></el-icon>
@@ -12,7 +12,7 @@
 
     <div class="content-wrap">
       <div class="info-card">
-        <!-- 新增：背景封面 -->
+
         <div class="form-row">
           <span class="label">个人背景封面</span>
           <div class="bg-box" @click="triggerBgUpload">
@@ -144,7 +144,6 @@ const formData = ref({
   userNo: ''
 })
 
-// 图片压缩：头像/封面先缩放到合理尺寸，避免大图 dataURL 直接入库
 const compressImageFile = (file, maxSize = 800, quality = 0.82) => {
   return new Promise((resolve, reject) => {
     const reader = new FileReader()
@@ -169,7 +168,6 @@ const compressImageFile = (file, maxSize = 800, quality = 0.82) => {
   })
 }
 
-// 背景封面上传
 const triggerBgUpload = () => {
   bgFileRef.value.click()
 }
@@ -183,7 +181,6 @@ const onBgFileChange = async (e) => {
   }
 }
 
-// 头像上传
 const triggerUpload = () => {
   fileRef.value.click()
 }
@@ -197,7 +194,6 @@ const onFileChange = async (e) => {
   }
 }
 
-// 加载：先读 pinia 缓存，没有再拉一次接口
 const loadInfo = () => {
   const info = userStore.userInfo || {}
   formData.value.avatar = info.avatar || ''
@@ -244,7 +240,7 @@ const sendBindCode = async () => {
     console.warn('邮箱验证码发送失败', e)
   }
 }
-// 保存：昵称 / 头像 / 签名 / 用户ID 全部提交到 PUT /api/user/update
+
 const submit = async () => {
   if (!formData.value.userNo) {
     ElMessage.warning('用户ID不能为空')
@@ -271,12 +267,12 @@ const submit = async () => {
       signature: formData.value.signature,
       userNo: formData.value.userNo
     })
-    // 后端返回最新资料（已含 userNo），直接回写 store
+
     userStore.setUserInfo(res.data || {})
     ElMessage.success('修改成功！')
     router.back()
   } catch (e) {
-    // 后端不可用时先保留本地输入，避免白填一遍
+
     userStore.setUserInfo({
       nickname: formData.value.nickname,
       avatar: formData.value.avatar,
@@ -373,7 +369,6 @@ onBeforeUnmount(() => {
   font-weight: 500;
 }
 
-/* 背景封面预览 */
 .bg-box {
   width: 52%;
   height: 80px;

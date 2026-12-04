@@ -1,7 +1,6 @@
 <template>
   <div class="page-my">
-    <!-- 顶部头部区域：头像、昵称、佩戴称号标签、用户ID -->
-    <!-- 优先使用用户上传的bgImage，没有就兜底 /pictures/city-bg.png -->
+
     <div
       class="my-header"
       :style="{backgroundImage: userInfo.bgImage ? `url(${userInfo.bgImage})` : `url(/pictures/city-bg.png)`}"
@@ -22,7 +21,7 @@
           <div class="user-ip" v-if="userInfo.signature">{{ userInfo.signature }}</div>
         </div>
       </div>
-      <!-- 数据统计卡片：发布路线数量、总获赞数量、关注、粉丝 -->
+
       <div class="stat-card">
         <div class="stat-item clickable" @click="goMyPublish">
           <div class="num">{{ stat.publishCount }}</div>
@@ -46,7 +45,6 @@
       </div>
     </div>
 
-    <!-- 成就卡片：点击查看全部称号达成情况 -->
     <div class="trophy-card">
       <div class="trophy-left">
         <div class="trophy-title">我的成就</div>
@@ -60,7 +58,6 @@
       </div>
     </div>
 
-    <!-- 功能菜单列表 -->
     <div class="menu-group">
       <div class="menu-item" @click="goMyPublish">
         <span>我的发布</span>
@@ -93,12 +90,10 @@
       </div>
     </div>
 
-    <!-- 退出登录 -->
     <div class="logout-wrap">
       <el-button class="btn-logout" type="default" plain @click="handleLogout">退出登录</el-button>
     </div>
 
-    <!-- ========== 底部Tab导航，与Home/Publish/Record/Map完全统一 ========== -->
     <div class="tab-bar">
       <div class="tab-item" :class="{active: $route.path === '/home'}" @click="$router.push('/home')">
         <div class="tab-icon">🏠</div>
@@ -137,26 +132,32 @@ import { getInteractionNotificationsAPI, getSystemNotificationsAPI } from '@/api
 const router = useRouter()
 const userStore = useUserStore()
 
-// 用户信息兜底，避免 store 还没恢复时模板读 undefined 报错
 const userInfo = computed(() => userStore.userInfo || {})
 
-// 统计数据：以后端云端数据库为准，本地缓存只做页面展示兜底，不参与统计口径
+const STAT_CACHE_KEY = 'citywalk_stat_cache'
+const ACH_CACHE_KEY = 'citywalk_ach_cache'
+const UNREAD_CACHE_KEY = 'citywalk_unread_cache'
+const readCache = (key) => {
+  try { return JSON.parse(localStorage.getItem(key) || 'null') } catch (e) { return null }
+}
+const statCache = readCache(STAT_CACHE_KEY)
+
 const stat = ref({
   publishCount: 0,
   likeTotal: 0,
   followCount: 0,
-  fansCount: 0
+  fansCount: 0,
+  ...(statCache || {})
 })
 
-// 成就总览（已解锁数 / 总数 / 当前佩戴称号）
-const achSummary = ref({
+const achCache = readCache(ACH_CACHE_KEY)
+const achSummary = ref(achCache || {
   unlockedCount: 0,
   totalCount: 0,
   currentTitle: { titleName: '初入城市' }
 })
 
-// 消息通知未读数：互动增量（当前总数 - 已读基线）+ 新审核通过数
-const unreadCount = ref(0)
+const unreadCount = ref(Number(localStorage.getItem(UNREAD_CACHE_KEY) || 0))
 const loadUnread = async () => {
   try {
     const [interRes, sysRes] = await Promise.all([
@@ -177,24 +178,27 @@ const loadUnread = async () => {
       newAudit = sysRes.data.filter(i => i.type !== 'version' && !readIds.includes(i.id)).length
     }
     unreadCount.value = unreadInter + newAudit
+    localStorage.setItem(UNREAD_CACHE_KEY, String(unreadCount.value))
   } catch (e) {
-    unreadCount.value = 0
+
+    console.warn('通知接口不可用', e)
   }
 }
 
-// 获取用户信息与成就：统计口径以后端返回的云端数据为准
 const getStatInfo = async () => {
   try {
     const res = await getUserInfoAPI()
     if (res && res.code === 200 && res.data) {
-      // 头像、背景图、昵称等以服务端为准，回写 store 才能刷新头部
+
       userStore.setUserInfo(res.data)
       stat.value.publishCount = res.data.publishCount ?? 0
       stat.value.likeTotal = res.data.likeTotal ?? 0
       stat.value.followCount = res.data.followCount ?? 0
       stat.value.fansCount = res.data.fansCount ?? 0
+      localStorage.setItem(STAT_CACHE_KEY, JSON.stringify(stat.value))
     }
   } catch (e) {
+
     console.warn('用户统计接口不可用', e)
   }
   try {
@@ -205,16 +209,15 @@ const getStatInfo = async () => {
         totalCount: res.data.totalCount || 0,
         currentTitle: res.data.currentTitle || { titleName: '初入城市' }
       }
+      localStorage.setItem(ACH_CACHE_KEY, JSON.stringify(achSummary.value))
     }
   } catch (e) {
     console.warn('成就接口不可用', e)
   }
 }
 
-// 进入页面即刷新；若外层加了 keep-alive，再次进入也会刷新
 onMounted(() => { getStatInfo(); loadUnread() })
 onActivated(() => { getStatInfo(); loadUnread() })
-onActivated(getStatInfo)
 
 const goEditUser = () => {
   router.push('/edit-user')
@@ -271,7 +274,7 @@ const handleLogout = async () => {
     userStore.clearUser()
     router.replace('/login')
   } catch (e) {
-    // 用户取消退出，不做处理
+
   }
 }
 </script>
@@ -284,7 +287,6 @@ const handleLogout = async () => {
   box-sizing: border-box;
 }
 
-/* 头部：背景图 + 兜底橙色渐变 */
 .my-header {
   background: linear-gradient(135deg, #e85d3a, #ff8c42);
   background-size: cover;
@@ -297,7 +299,6 @@ const handleLogout = async () => {
   position: relative;
 }
 
-/* 半透明遮罩，保证文字看得清 */
 .my-header::after {
   content: '';
   position: absolute;
@@ -401,7 +402,6 @@ const handleLogout = async () => {
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
 }
 
-/* 奖杯卡片 */
 .trophy-card {
   margin: 16px;
   background: #fff;
@@ -494,7 +494,6 @@ const handleLogout = async () => {
   transform: scale(0.98);
 }
 
-/* =========底部Tab栏：与 Home/Map/Publish/Record 完全统一 ========= */
 .tab-bar {
   position: fixed;
   bottom: 0;

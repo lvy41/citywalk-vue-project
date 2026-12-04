@@ -22,6 +22,10 @@
         <span>清除缓存</span>
         <el-icon><ArrowRight /></el-icon>
       </div>
+      <div class="menu-item" @click="openServer">
+        <span>服务器地址</span>
+        <span class="server-value">{{ apiBaseShort }}</span>
+      </div>
       <div class="menu-item" @click="goAbout">
         <span>关于我们</span>
         <el-icon><ArrowRight /></el-icon>
@@ -34,6 +38,23 @@
         <el-icon><ArrowRight /></el-icon>
       </div>
     </div>
+
+    <el-dialog
+      v-model="serverVisible"
+      title="服务器地址"
+      width="86%"
+      :close-on-click-modal="false"
+    >
+      <div class="server-tip">
+        修改后立即生效，无需重启 App。只填域名即可，系统会自动补 /api。
+      </div>
+      <el-input v-model="serverInput" placeholder="例如 http://vb4abd8d.natappfree.cc" clearable />
+      <div class="server-current">当前生效：{{ apiBase }}</div>
+      <template #footer>
+        <el-button @click="restoreServer">恢复默认</el-button>
+        <el-button type="primary" @click="saveServer">保存</el-button>
+      </template>
+    </el-dialog>
 
     <el-dialog
       v-model="cancelVisible"
@@ -60,12 +81,13 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import { ArrowLeft, ArrowRight } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
 import { useRouter } from 'vue-router'
 import { useUserStore } from '@/store/user'
 import { cancelAccountAPI } from '@/api/user'
+import { getApiBase, setApiBase, resetApiBase } from '@/utils/apiBase'
 
 const router = useRouter()
 const userStore = useUserStore()
@@ -73,19 +95,48 @@ const cancelVisible = ref(false)
 const cancelPassword = ref('')
 const canceling = ref(false)
 
-// 跳转编辑个人信息
+const apiBase = ref(getApiBase())
+const serverVisible = ref(false)
+const serverInput = ref('')
+const apiBaseShort = computed(() =>
+  apiBase.value.replace(/^https?:\/\//, '').replace(/\/api$/, '')
+)
+
+const openServer = () => {
+  serverInput.value = apiBase.value
+  serverVisible.value = true
+}
+
+const saveServer = () => {
+  if (!serverInput.value.trim()) {
+    ElMessage.warning('请输入服务器地址')
+    return
+  }
+  setApiBase(serverInput.value)
+  apiBase.value = getApiBase()
+  serverVisible.value = false
+  ElMessage.success('已保存，立即生效')
+}
+
+const restoreServer = () => {
+  resetApiBase()
+  apiBase.value = getApiBase()
+  serverInput.value = apiBase.value
+  ElMessage.success('已恢复默认地址')
+}
+
 const goEditUser = () => {
   router.push('/edit-user')
 }
-// 跳转修改密码
+
 const goChangePwd = () => {
   router.push('/change-pwd')
 }
-// 跳转清除缓存页面
+
 const goClearCache = () => {
   router.push('/clear-cache')
 }
-// 跳转关于我们页面
+
 const goAbout = () => {
   router.push('/about')
 }
@@ -117,7 +168,7 @@ const submitCancel = async () => {
 
 <style scoped>
 .page-setting {
-  /* 只修改背景，和我的发布保持一致渐变，其余不动 */
+
   background: linear-gradient(180deg, #fff7ed 0%, #ffe4c7 45%, #ffd2a8 100%);
   min-height: 100vh;
 }
@@ -179,6 +230,26 @@ const submitCancel = async () => {
 .menu-item.danger {
   color: #d93025;
   font-weight: 500;
+}
+.server-value {
+  max-width: 55%;
+  font-size: 13px;
+  color: #8a6a4f;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.server-tip {
+  font-size: 13px;
+  color: #886038;
+  line-height: 1.6;
+  margin-bottom: 12px;
+}
+.server-current {
+  margin-top: 10px;
+  font-size: 12px;
+  color: #999;
+  word-break: break-all;
 }
 .cancel-tip {
   font-size: 14px;

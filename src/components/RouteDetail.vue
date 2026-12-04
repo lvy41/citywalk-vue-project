@@ -1,6 +1,6 @@
 <template>
   <div class="route-detail-wrapper fade-in">
-    <!-- 顶部返回 -->
+
     <div class="detail-header">
       <div class="back-btn" @click="$emit('back')">
         <el-icon><ArrowLeft /></el-icon> 返回
@@ -9,7 +9,6 @@
       <div class="header-placeholder"></div>
     </div>
 
-    <!-- 顶部大图与简介 -->
     <div class="fav-hero" v-if="routeData">
       <img :src="routeData.coverImage" class="hero-img" alt="封面">
       <div class="hero-info">
@@ -18,7 +17,6 @@
       </div>
     </div>
 
-    <!-- 路线打卡点 -->
     <div class="section-title">📍 路线途径点位</div>
     <div class="detail-content">
       <div class="timeline-container">
@@ -41,10 +39,9 @@
       </div>
     </div>
 
-    <!-- 评论区 -->
     <div class="section-title">💬 大家的评论 ({{ routeData.comments ? routeData.comments.length : defaultComments.length }})</div>
     <div class="comment-list">
-      <!-- 👇 核心保底逻辑：如果外部没传评论，就用默认的假评论 -->
+
       <div v-for="cmt in (routeData.comments || defaultComments)" :key="cmt.id" class="comment-item">
         <img :src="cmt.avatar" class="avatar" alt="头像">
         <div class="comment-content">
@@ -57,14 +54,14 @@
             <span class="cmt-time">{{ cmt.time }}</span>
           </div>
           <p class="cmt-text">{{ cmt.content }}</p>
-          
+
           <div class="cmt-actions">
             <div class="action-left">
               <span class="action-btn-text" :class="{ 'is-liked': cmt.isLiked }" @click="toggleLike(cmt)">
                 👍 {{ cmt.likes || 0 }}
               </span>
-              <span 
-                class="action-btn-text danger-text" 
+              <span
+                class="action-btn-text danger-text"
                 v-if="cmt.isMine || isOwner"
                 @click="deleteComment(cmt)"
               >
@@ -79,11 +76,10 @@
       </div>
     </div>
 
-    <!-- 底部悬浮评论输入框 -->
     <div class="comment-input-box">
-      <el-input 
-        v-model="newComment" 
-        placeholder="说点什么吧，分享你的游玩感受..." 
+      <el-input
+        v-model="newComment"
+        placeholder="说点什么吧，分享你的游玩感受..."
         class="comment-input"
         @keyup.enter="submitComment"
         ref="inputRef"
@@ -94,13 +90,12 @@
       <el-button type="primary" class="send-btn" @click="submitComment">发送</el-button>
     </div>
 
-    <!-- 微信风格：全宽底部表情面板 -->
     <div v-if="showEmojiPanel" class="emoji-keyboard-panel" @click.self="showEmojiPanel = false">
       <div class="emoji-grid">
-        <span 
-          v-for="emoji in emojiList" 
-          :key="emoji" 
-          class="emoji-item" 
+        <span
+          v-for="emoji in emojiList"
+          :key="emoji"
+          class="emoji-item"
           @click="insertEmoji(emoji)"
         >
           {{ emoji }}
@@ -115,7 +110,6 @@ import { ref, nextTick } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { ArrowLeft } from '@element-plus/icons-vue'
 
-// 👇 默认的假评论数据（当外部没传评论时，作为保底展示）
 const defaultComments = [
   {
     id: 101,
@@ -150,7 +144,6 @@ const defaultComments = [
   }
 ]
 
-// 1. 接收父组件传进来的数据
 const props = defineProps({
   routeData: {
     type: Object,
@@ -159,7 +152,6 @@ const props = defineProps({
   }
 })
 
-// 2. 触发返回事件
 const emit = defineEmits(['back'])
 
 const newComment = ref('')
@@ -168,14 +160,14 @@ const showEmojiPanel = ref(false)
 const inputRef = ref(null)
 
 const emojiList = ref([
-  '😀', '😃', '😄', '😁', '😆', '😅', '😂', '🤣', '😊', '😇', 
-  '🙂', '🙃', '😉', '😌', '😍', '🥰', '😘', '😗', '😙', '😚', 
-  '😋', '😛', '😝', '😜', '🤪', '🤨', '🧐', '🤓', '😎', '🤩', 
-  '🥳', '😏', '😒', '😞', '😔', '😟', '😕', '🙁', '☹️', '😣', 
-  '😖', '😫', '😩', '🥺', '😢', '😭', '😤', '😠', '😡', '🤬', 
-  '🤯', '😳', '🥵', '🥶', '😱', '😨', '😰', '😥', '😓', '🤗', 
-  '🤔', '🤭', '🤫', '🤥', '😶', '😐', '😑', '😬', '🙄', '😯', 
-  '😦', '😧', '😮', '😲', '🥱', '😴', '🤤', '😪', '😵', '🤐', 
+  '😀', '😃', '😄', '😁', '😆', '😅', '😂', '🤣', '😊', '😇',
+  '🙂', '🙃', '😉', '😌', '😍', '🥰', '😘', '😗', '😙', '😚',
+  '😋', '😛', '😝', '😜', '🤪', '🤨', '🧐', '🤓', '😎', '🤩',
+  '🥳', '😏', '😒', '😞', '😔', '😟', '😕', '🙁', '☹️', '😣',
+  '😖', '😫', '😩', '🥺', '😢', '😭', '😤', '😠', '😡', '🤬',
+  '🤯', '😳', '🥵', '🥶', '😱', '😨', '😰', '😥', '😓', '🤗',
+  '🤔', '🤭', '🤫', '🤥', '😶', '😐', '😑', '😬', '🙄', '😯',
+  '😦', '😧', '😮', '😲', '🥱', '😴', '🤤', '😪', '😵', '🤐',
   '🥴', '🤢', '🤮', '🤧', '😷', '🤒', '🤕', '🤑', '🤠', '👍',
   '👎', '👏', '🙏', '❤️', '💔', '🔥', '✨', '🌟', '🎉', '💯'
 ])
@@ -193,8 +185,7 @@ const submitComment = () => {
     ElMessage.warning('评论内容不能为空哦~')
     return
   }
-  
-  // 如果当前使用的是保底评论，先把它赋给 routeData，再插入
+
   if (!props.routeData.comments) {
     props.routeData.comments = [...defaultComments]
   }
@@ -250,7 +241,7 @@ const ignoreComment = (cmt) => {
 </script>
 
 <style scoped>
-/* 详情页及评论区所有样式（原封不动） */
+
 .fade-in { animation: fadeIn 0.3s ease-in-out; }
 @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 

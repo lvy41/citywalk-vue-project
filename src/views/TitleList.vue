@@ -1,6 +1,6 @@
 <template>
   <div class="page-ach">
-    <!-- 头部渐变栏，和我的页面一致 -->
+
     <div class="header">
       <div class="back" @click="$router.back()">
         <el-icon><ArrowLeft /></el-icon>
@@ -10,7 +10,6 @@
       <div class="placeholder"></div>
     </div>
 
-    <!-- 总览：已解锁成就数 + 当前佩戴称号 -->
     <div class="summary-card">
       <div class="summary-left">
         <div class="summary-label">已解锁成就</div>
@@ -30,7 +29,6 @@
           <span class="line-count">累计 {{ line.count }} 次</span>
         </div>
 
-        <!-- 下一目标进度 -->
         <div class="line-progress">
           <div class="bar">
             <div class="bar-inner" :style="{ width: progressWidth(line) }"></div>
@@ -77,7 +75,6 @@ const summary = ref({
 const isWearing = (key, level) =>
   summary.value.currentTitle.key === key && summary.value.currentTitle.level === level
 
-// 进度：相对下一个未解锁等级；全部达成时显示满格
 const progressPercent = (line) => {
   const levels = line.levels || []
   const last = levels[levels.length - 1]

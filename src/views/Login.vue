@@ -1,21 +1,21 @@
 <template>
   <div class="login-page">
-    <!-- 背景层 -->
+
     <div class="bg-layer"></div>
     <div class="overlay"></div>
-    <!-- 内容层 -->
+
     <div class="content-layer">
-      <!-- 顶部品牌区 -->
+
       <div class="header">
-        <div class="logo-badge">
+        <div class="logo-badge" @click="onLogoSecretTap">
           <span class="logo-icon">🚶</span>
         </div>
         <h1 class="title">CityWalk</h1>
         <p class="slogan">{{ currentSlogan }}</p>
       </div>
-      <!-- 表单卡片 -->
+
       <div class="form-container">
-        <!-- Tab 切换 -->
+
         <div class="tabs">
           <div
             class="tab-slider"
@@ -32,7 +32,7 @@
             @click="switchTab('register')"
           >注册</span>
         </div>
-        <!-- 登录表单 -->
+
         <form v-if="activeTab === 'login'" @submit.prevent="handleLogin" class="form">
           <div class="input-group">
             <span class="input-icon">👤</span>
@@ -69,7 +69,7 @@
             </span>
           </button>
         </form>
-        <!-- 注册表单 -->
+
         <form v-else @submit.prevent="handleRegister" class="form">
           <div class="input-group">
             <span class="input-icon">👤</span>
@@ -134,7 +134,7 @@
             </span>
           </button>
         </form>
-        <!-- 协议区 -->
+
         <div class="agreement-section">
           <label class="checkbox-label" @click.prevent>
             <input
@@ -151,17 +151,25 @@
             <span>开启定位权限，为你推荐附近路线并支持打卡</span>
           </div>
         </div>
-        <!-- 管理员登录入口 -->
-        <div class="admin-entry">
-          <span class="admin-link" @click="goAdminLogin">后台管理入口 ›</span>
-        </div>
       </div>
-      <!-- 底部 -->
+
       <div class="footer">
         <p>© 2026 CityWalk · 用脚步阅读城市</p>
       </div>
     </div>
-    <!-- 隐私协议弹窗 -->
+
+    <el-dialog v-model="serverVisible" title="服务器地址" width="86%" :close-on-click-modal="false">
+      <div class="server-tip">
+        连接失败时在这里改服务器地址，保存后立即生效，无需重新安装。只填域名即可，系统会自动补 /api。
+      </div>
+      <el-input v-model="serverInput" placeholder="例如 http://vb4abd8d.natappfree.cc" clearable />
+      <div class="server-current">当前生效：{{ apiBase }}</div>
+      <template #footer>
+        <el-button @click="restoreServer">恢复默认</el-button>
+        <el-button type="primary" @click="saveServer">保存</el-button>
+      </template>
+    </el-dialog>
+
     <div v-if="showPrivacy" class="modal-mask" @click.self="showPrivacy = false">
       <div class="privacy-modal">
         <div class="privacy-header">
@@ -200,6 +208,7 @@ import { useRouter } from 'vue-router'
 import { useUserStore } from '@/store/user'
 import { loginAPI, registerAPI, sendEmailCodeAPI } from '@/api/user'
 import { ElMessage } from 'element-plus'
+import { getApiBase, setApiBase, resetApiBase } from '@/utils/apiBase'
 const router = useRouter()
 const userStore = useUserStore()
 const activeTab = ref('login')
@@ -208,7 +217,45 @@ const agree = ref(false)
 const showPwd = ref(false)
 const showRegPwd = ref(false)
 const showPrivacy = ref(false)
-// ========== 随机Slogan ==========
+
+const apiBase = ref(getApiBase())
+const serverVisible = ref(false)
+const serverInput = ref('')
+let logoTapCount = 0
+let logoTapTimer = null
+const onLogoSecretTap = () => {
+  logoTapCount += 1
+  if (logoTapTimer) clearTimeout(logoTapTimer)
+  if (logoTapCount >= 5) {
+    logoTapCount = 0
+    openServer()
+    return
+  }
+  logoTapTimer = setTimeout(() => {
+    logoTapCount = 0
+  }, 2000)
+}
+const openServer = () => {
+  serverInput.value = apiBase.value
+  serverVisible.value = true
+}
+const saveServer = () => {
+  if (!serverInput.value.trim()) {
+    ElMessage.warning('请输入服务器地址')
+    return
+  }
+  setApiBase(serverInput.value)
+  apiBase.value = getApiBase()
+  serverVisible.value = false
+  ElMessage.success('已保存，立即生效')
+}
+const restoreServer = () => {
+  resetApiBase()
+  apiBase.value = getApiBase()
+  serverInput.value = apiBase.value
+  ElMessage.success('已恢复默认地址')
+}
+
 const slogans = [
   '穿梭街巷 · 发现城市小众惊喜',
   '每一步都是新的风景',
@@ -264,12 +311,9 @@ const goForgotPassword = () => {
     query: loginForm.username ? { username: loginForm.username } : {}
   })
 }
-const goAdminLogin = () => {
-  router.push('/adminlogin')
-}
-// ========== 登录 ==========
+
 const handleLogin = async () => {
-  if (loading.value) return // 防重复提交
+  if (loading.value) return
   if (!loginForm.username || !loginForm.password) {
     ElMessage.warning('请输入用户名和密码')
     return
@@ -284,7 +328,7 @@ const handleLogin = async () => {
       username: loginForm.username,
       password: loginForm.password
     })
-    // 适配我们修改后的request拦截器：拦截器返回 {data}
+
     const resData = res.data
     const { token, userInfo } = resData
     if (!token) {
@@ -301,7 +345,7 @@ const handleLogin = async () => {
     loading.value = false
   }
 }
-// ========== 注册 ==========
+
 const emailReg = /^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/
 const sendRegisterCode = async () => {
   if (regCodeCountdown.value > 0 || loading.value) return
@@ -365,9 +409,9 @@ const handleRegister = async () => {
 }
 </script>
 <style scoped>
-/* 引入手写花体字体 */
+
 @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&display=swap');
-/* ========== 主题色变量 ========== */
+
 .login-page {
   --primary: #e85d3a;
   --primary-light: #f2704a;
@@ -380,7 +424,7 @@ const handleRegister = async () => {
   overflow: hidden;
   font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Helvetica Neue', sans-serif;
 }
-/* ========== 背景 ========== */
+
 .bg-layer {
   position: absolute;
   inset: 0;
@@ -397,7 +441,7 @@ const handleRegister = async () => {
     rgba(0, 0, 0, 0.3) 100%);
   z-index: 1;
 }
-/* ========== 内容层 ========== */
+
 .content-layer {
   position: relative;
   z-index: 2;
@@ -412,7 +456,7 @@ const handleRegister = async () => {
   padding-bottom: calc(28px + env(safe-area-inset-bottom));
   box-sizing: border-box;
 }
-/* ========== 顶部品牌区 ========== */
+
 .header {
   text-align: center;
   margin-bottom: 30px;
@@ -428,6 +472,9 @@ const handleRegister = async () => {
   border: 1px solid rgba(255, 255, 255, 0.25);
   margin-bottom: 16px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+  cursor: default;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
 }
 .logo-icon {
   font-size: 36px;
@@ -437,7 +484,7 @@ const handleRegister = async () => {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-4px); }
 }
-/* 手写花体标题 */
+
 .title {
   font-family: 'Dancing Script', cursive;
   font-size: 56px;
@@ -468,7 +515,7 @@ const handleRegister = async () => {
 }
 .slogan::before { left: 0; }
 .slogan::after { right: 0; }
-/* ========== 表单卡片 ========== */
+
 .form-container {
   background: rgba(255, 255, 255, 0.97);
   border-radius: 28px;
@@ -483,7 +530,7 @@ const handleRegister = async () => {
   color: #1a1a2e;
   box-sizing: border-box;
 }
-/* ========== Tab ========== */
+
 .tabs {
   display: flex;
   position: relative;
@@ -518,7 +565,7 @@ const handleRegister = async () => {
 .tab-item.active {
   color: var(--primary);
 }
-/* ========== 输入框 ========== */
+
 .form {
   display: flex;
   flex-direction: column;
@@ -557,7 +604,7 @@ const handleRegister = async () => {
   background: #fff;
   box-shadow: 0 0 0 4px rgba(232, 93, 58, 0.08);
 }
-/* 眼睛图标 */
+
 .eye-icon {
   position: absolute;
   right: 14px;
@@ -568,7 +615,7 @@ const handleRegister = async () => {
   user-select: none;
 }
 .eye-icon:active { opacity: 0.8; }
-/* 邮箱验证码 */
+
 .code-group {
   gap: 10px;
 }
@@ -596,7 +643,7 @@ const handleRegister = async () => {
   cursor: not-allowed;
 }
 .code-btn:active { opacity: 0.85; }
-/* 忘记密码入口 */
+
 .forgot-row {
   display: flex;
   justify-content: flex-end;
@@ -610,7 +657,6 @@ const handleRegister = async () => {
 }
 .forgot-link:active { opacity: 0.75; }
 
-/* ========== 按钮 ========== */
 .submit-btn {
   width: 100%;
   height: 50px;
@@ -640,12 +686,12 @@ const handleRegister = async () => {
   cursor: not-allowed;
   transform: none;
 }
-/* loading状态：字间距收紧 */
+
 .submit-btn .btn-loading {
   letter-spacing: 1px;
   text-indent: 0;
 }
-/* loading spinner */
+
 .spinner {
   display: inline-block;
   width: 16px;
@@ -657,7 +703,7 @@ const handleRegister = async () => {
   margin-right: 8px;
 }
 @keyframes spin { to { transform: rotate(360deg); } }
-/* ========== 协议区 ========== */
+
 .agreement-section {
   margin-top: 18px;
   padding-top: 14px;
@@ -700,18 +746,20 @@ const handleRegister = async () => {
   line-height: 1.5;
 }
 .tip-icon { font-size: 14px; flex-shrink: 0; }
-.admin-entry {
-  margin-top: 14px;
-  text-align: center;
+
+.server-tip {
+  font-size: 13px;
+  color: #886038;
+  line-height: 1.6;
+  margin-bottom: 12px;
 }
-.admin-link {
+.server-current {
+  margin-top: 10px;
   font-size: 12px;
   color: #999;
-  cursor: pointer;
+  word-break: break-all;
 }
-.admin-link:hover { color: var(--primary); }
-.admin-link:active { opacity: 0.75; }
-/* ========== 底部 ========== */
+
 .footer {
   text-align: center;
   margin-top: 28px;
@@ -720,7 +768,7 @@ const handleRegister = async () => {
   letter-spacing: 1px;
   text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
 }
-/* ========== 隐私协议弹窗 ========== */
+
 .modal-mask {
   position: fixed;
   inset: 0;
@@ -796,7 +844,7 @@ const handleRegister = async () => {
   font-weight: 600;
   cursor: pointer;
 }
-/* ========== 手机适配 ========== */
+
 @media (max-width: 400px) {
   .content-layer {
     padding: 0 20px;

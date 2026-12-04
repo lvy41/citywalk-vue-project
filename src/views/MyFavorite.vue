@@ -10,7 +10,13 @@
     </div>
 
     <div class="content-wrap">
-      <div v-if="favoriteList.length === 0" class="empty-wrap">
+      <div v-if="loading" class="empty-wrap">
+        <div class="empty-text">加载中…</div>
+      </div>
+      <div v-else-if="failed" class="empty-wrap">
+        <div class="empty-text" @click="getList">加载失败，点击重试</div>
+      </div>
+      <div v-else-if="favoriteList.length === 0" class="empty-wrap">
         <div class="empty-text">暂无收藏路线</div>
         <div class="empty-sub">去首页逛逛，看到喜欢的路线收藏起来吧</div>
       </div>
@@ -44,6 +50,8 @@ import { getUserFavoriteListAPI, unfavoriteRouteAPI } from '@/api/route'
 const router = useRouter()
 
 const favoriteList = ref([])
+const loading = ref(true)
+const failed = ref(false)
 const defaultImg = ref('/pictures/Myback.jpg')
 
 const onImgError = (e) => {
@@ -65,11 +73,21 @@ const goCheckin = (id) => {
 }
 
 const getList = async () => {
+  loading.value = true
+  failed.value = false
   try {
     const res = await getUserFavoriteListAPI()
-    favoriteList.value = (res && res.code === 200 && Array.isArray(res.data)) ? res.data : []
+    if (res && res.code === 200 && Array.isArray(res.data)) {
+      favoriteList.value = res.data
+    } else {
+      favoriteList.value = []
+      failed.value = !(res && res.code === 200)
+    }
   } catch (e) {
     favoriteList.value = []
+    failed.value = true
+  } finally {
+    loading.value = false
   }
 }
 

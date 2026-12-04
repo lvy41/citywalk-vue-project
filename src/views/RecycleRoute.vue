@@ -20,7 +20,7 @@ import { ArrowLeft } from '@element-plus/icons-vue'
 
 <style scoped>
 .page-recycle {
-  /* 替换成和我的发布一模一样的渐变背景，其余全部不动 */
+
   background: linear-gradient(180deg, #fff7ed 0%, #ffe4c7 45%, #ffd2a8 100%);
   min-height: 100vh;
 }

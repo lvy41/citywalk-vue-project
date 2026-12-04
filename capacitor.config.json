@@ -1,0 +1,9 @@
+{
+  "appId": "com.citywalk.app",
+  "appName": "城市漫步",
+  "webDir": "dist",
+  "server": {
+      "androidScheme": "http",
+      "cleartext": true
+    }
+}

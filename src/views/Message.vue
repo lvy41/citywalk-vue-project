@@ -9,7 +9,6 @@
       <div class="placeholder"></div>
     </div>
 
-    <!-- 一级分类：系统通知 / 互动通知 -->
     <div class="main-tabs">
       <div
         class="main-tab"
@@ -29,7 +28,6 @@
       </div>
     </div>
 
-    <!-- 系统通知 -->
     <div v-if="mainTab === 'system'" class="content-wrap">
       <div v-if="systemList.length === 0" class="empty-box">
         <p>暂无系统通知</p>
@@ -46,9 +44,8 @@
       </div>
     </div>
 
-    <!-- 互动通知 -->
     <div v-else class="content-wrap">
-      <!-- 互动通知二级分类：点赞/评论/收藏 与 新关注 -->
+
       <div class="sub-tabs">
         <div
           class="sub-tab"
@@ -66,7 +63,6 @@
         </div>
       </div>
 
-      <!-- 点赞 / 评论 / 收藏 -->
       <div v-if="subTab === 'messages'">
         <div v-if="messages.length === 0" class="empty-box">
           <p>暂无点赞、评论或收藏消息</p>
@@ -95,7 +91,6 @@
         </div>
       </div>
 
-      <!-- 新关注 -->
       <div v-else>
         <div v-if="followsList.length === 0" class="empty-box">
           <p>暂无新关注</p>
@@ -179,7 +174,6 @@ const userStore = useUserStore()
 const mainTab = ref('interaction')
 const subTab = ref('messages')
 
-// 顶部 tab 未读气泡（进入页面时计算，切到对应 tab 后清零并写基线）
 const unreadSystemCount = ref(0)
 const unreadInteractionCount = ref(0)
 
@@ -236,7 +230,7 @@ const loadInteractions = async () => {
       favoritesList.value = res.data.favorites || []
       followsList.value = res.data.follows || []
       const total = likesList.value.length + commentsList.value.length + repliesList.value.length + favoritesList.value.length + followsList.value.length
-      // 计算未读增量（不立即写基线，等用户切到互动 tab 才标记已读）
+
       const readTotal = Number(localStorage.getItem('citywalk_msg_read_total') || 0)
       unreadInteractionCount.value = Math.max(0, total - readTotal)
     }
@@ -250,7 +244,7 @@ const loadSystem = async () => {
     const res = await getSystemNotificationsAPI()
     if (res && res.code === 200 && Array.isArray(res.data)) {
       systemList.value = res.data
-      // 计算未读增量（不立即写基线，等用户切到系统 tab 才标记已读）
+
       const readIds = JSON.parse(localStorage.getItem('citywalk_sys_read_ids') || '[]')
       unreadSystemCount.value = systemList.value.filter(i => i.type !== 'version' && !readIds.includes(i.id)).length
     }
@@ -259,7 +253,6 @@ const loadSystem = async () => {
   }
 }
 
-// 切到某个 tab 时，把该 tab 标记为已读（写基线 + 清气泡）
 watch(mainTab, (val) => {
   if (val === 'system' && unreadSystemCount.value > 0) {
     const sysIds = systemList.value.filter(i => i.type !== 'version').map(i => i.id)
@@ -301,7 +294,6 @@ const goRoute = (routeId) => {
   if (routeId) router.push(`/detail/${routeId}`)
 }
 
-// 系统通知的状态标记（审核通过 / 重新上线 / 下架 / 删除）
 const systemTag = (type) => {
   if (type === 'audit_pass' || type === 'audit_relist') return '已上线'
   if (type === 'audit_offline') return '已下架'
@@ -309,7 +301,6 @@ const systemTag = (type) => {
   return ''
 }
 
-// 已下架 / 已删除的路线点进去会 404，这里只提示不跳转
 const openSystem = (item) => {
   if (item.type === 'audit_offline' || item.type === 'route_delete') {
     ElMessage.info('该路线已下架，暂时无法查看')
@@ -625,8 +616,6 @@ onActivated(() => {
   color: #222;
 }
 
-/* 系统通知：标题 + 当前状态标记 */
-/* 系统通知：标题 + 状态标记 + 时间一行，内容另起一行 */
 .sys-item { flex-direction: column; gap: 6px; }
 .sys-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .sys-head .msg-title { white-space: nowrap; }

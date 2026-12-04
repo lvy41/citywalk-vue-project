@@ -48,7 +48,7 @@ const routes = [
     component: () => import('@/views/My.vue'),
     meta: { requiresAuth: true }
   },
-  // ==========个人中心子页面路由==========
+
   {
     path: '/my-publish',
     name: 'MyPublish',
@@ -139,35 +139,35 @@ const routes = [
     component: () => import('@/views/EditUserInfo.vue'),
     meta: { requiresAuth: true }
   },
-  // 路线详情：不需要登录即可访问
+
   {
     path: '/detail/:id',
     name: 'Detail',
     component: () => import('@/views/Detail.vue'),
     meta: { requiresAuth: false }
   },
-  // 路线打卡流程页：逐点位打卡，需登录（进度要落库）
+
   {
     path: '/checkin/:id',
     name: 'Checkin',
     component: () => import('@/views/Checkin.vue'),
     meta: { requiresAuth: true }
   },
-  // ✅【新增城市路线页面】点击城市跳转到此页面，无需登录
+
   {
     path: '/city/:cityName',
     name: 'CityRoute',
     component: () => import('@/views/CityRoute.vue'),
     meta: { requiresAuth: false }
   },
-  // ✅【新增：城市选择页面】首页点击定位文字跳转
+
   {
     path: '/city-select',
     name: 'CitySelect',
     component: () => import('@/views/CitySelect.vue'),
     meta: { requiresAuth: false }
   },
-  // ============后台管理路由（统一挂在 Layout 下，带左侧菜单 + 顶栏）============
+
   {
     path: '/adminlogin',
     name: 'AdminLogin',
@@ -233,10 +233,10 @@ const router = createRouter({
   history: createWebHistory(),
   routes
 })
-// ✅ 官方正确写法：只在守卫内部调用 useUserStore()
+
 router.beforeEach((to) => {
   const userStore = useUserStore()
-  // 每次路由切换先读取本地存储
+
   userStore.init()
   if (to.meta.adminAuth) {
     if (!userStore.adminToken) {

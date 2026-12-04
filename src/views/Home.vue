@@ -1,6 +1,6 @@
 <template>
   <div class="home-container">
-    <!-- 顶部：城市选择 + 搜索框同一行并排 -->
+
     <div class="top-row">
       <div class="city-picker" @click="openCityPicker">
         <span class="city-pin">📍</span>
@@ -13,10 +13,10 @@
         <span class="search-placeholder">搜索路线、地点、城市、用户ID</span>
       </div>
     </div>
-    <!-- ========== 搜索弹窗 ========== -->
+
     <div class="mask" v-if="showSearchPanel" @click="closeSearchPanel"></div>
     <div class="search-panel" v-if="showSearchPanel">
-      <!-- 顶部搜索栏 -->
+
       <div class="search-header-row">
         <el-button text @click="closeSearchPanel" class="back-icon">
           <el-icon class="back-chevron"><ArrowLeft /></el-icon>
@@ -36,7 +36,7 @@
         </div>
         <span class="cancel-text" @click="closeSearchPanel">取消</span>
       </div>
-      <!-- Tab栏：历史搜索 / 国内城市 -->
+
       <div class="tab-header">
         <span
           class="tab-item"
@@ -49,9 +49,9 @@
           @click="currentTab='city'"
         >国内城市</span>
       </div>
-      <!-- Tab1：历史搜索 / 混合搜索结果 -->
+
       <div v-show="currentTab === 'history'" class="tab-content">
-        <!-- 搜索后：用户结果 -->
+
         <template v-if="hasSearched">
           <div class="result-section">
             <div class="result-title">用户</div>
@@ -78,7 +78,7 @@
             <div v-else class="result-empty">暂无路线结果</div>
           </div>
         </template>
-        <!-- 未搜索：历史记录 -->
+
         <template v-else>
           <div class="history-header">
             <span class="title">历史搜索</span>
@@ -92,10 +92,10 @@
           </div>
         </template>
       </div>
-      <!-- Tab2：国内城市【数据来自数据库 /area/tree，单列下钻 + 拼音排序 + 右侧字母索引】 -->
+
       <div v-show="currentTab === 'city'" class="tab-content city-tab">
         <div class="city-main">
-        <!-- 面包屑：和 Map 的地区选择一致的逐级下钻 -->
+
         <div class="city-breadcrumb">
           <span :class="{current: areaLevel === 0}" @click="backToLevel(0)">全部省份</span>
           <template v-if="areaLevel >= 1 && tempProvince">
@@ -110,7 +110,7 @@
             看 {{ areaLevel >= 2 ? tempCity.label : tempProvince.label }} 全部路线 ›
           </span>
         </div>
-        <!-- 热门城市：取库里首页已加载路线出现过的城市 -->
+
         <div class="hot-city-block" v-if="areaLevel === 0 && hotCityList.length">
           <div class="hot-city-title">热门城市</div>
           <div class="hot-city-row">
@@ -158,7 +158,7 @@
         </div>
       </div>
     </div>
-    <!-- 轮播Banner：数据来自真实路线，封面/标题与详情页一致 -->
+
     <div class="banner-wrap" v-if="bannerList.length">
       <div
         class="banner-item"
@@ -175,7 +175,7 @@
         <span v-for="(item,idx) in bannerList" :key="item.routeId" :class="{active:currentBannerIndex===idx}" @click="currentBannerIndex=idx"></span>
       </div>
     </div>
-    <!-- 热门排行榜：固定热度前5 -->
+
     <div class="rank-title">🔥热门排行榜</div>
     <div class="rank-wrap">
       <div
@@ -189,7 +189,7 @@
         <span class="rank-city">{{ item.city }} | 热度:{{ item.hot }}</span>
       </div>
     </div>
-    <!-- 分类标签 -->
+
     <div class="tag-wrap">
       <span
         class="tag-item"
@@ -201,7 +201,7 @@
         {{ tag }}
       </span>
     </div>
-    <!-- 为你推荐路线 -->
+
     <div class="recommend-title">为你推荐路线</div>
     <div class="card-container">
       <div
@@ -229,7 +229,7 @@
       <div class="list-tip" v-else-if="!filterList.length">这个分类下暂时没有路线</div>
       <div class="list-tip" v-else-if="!hasMore && filterList.length">没有更多了</div>
     </div>
-    <!-- 底部导航栏：与 Map.vue 完全一致的 5 个入口 -->
+
     <div class="tab-bar">
       <div class="tab-item" :class="{active: $route.path === '/home'}" @click="$router.push('/home')">
         <div class="tab-icon">🏠</div>
@@ -272,26 +272,22 @@ const searchInputRef = ref(null)
 const cityListRef = ref(null)
 const letterRefMap = reactive({})
 
-// 弹窗状态
 const showSearchPanel = ref(false)
 const searchText = ref('')
 const currentTab = ref('history')
 
-// 搜索结果：用户 + 路线关键词
 const userResults = ref([])
 const routeKeyword = ref('')
 const hasSearched = ref(false)
 
-// 历史搜索 localStorage持久化
 const HIST_KEY = 'search_city_history'
 const historyList = ref(JSON.parse(localStorage.getItem(HIST_KEY)) || [])
 const saveHistoryStorage = ()=>{
   localStorage.setItem(HIST_KEY, JSON.stringify(historyList.value))
 }
 
-// ========= 国内城市：数据来自数据库 /area/tree（省 → 市 → 区县，单列下钻） =========
-const areaTree = ref([])          // 所有省份（含 children）
-const areaLevel = ref(0)          // 0=省 1=市 2=区县
+const areaTree = ref([])
+const areaLevel = ref(0)
 const tempProvince = ref(null)
 const tempCity = ref(null)
 const areaLoaded = ref(false)
@@ -299,7 +295,6 @@ const areaLoaded = ref(false)
 const sortByPinyin = (list = []) =>
   [...list].sort((a, b) => String(a.label || '').localeCompare(String(b.label || ''), 'zh-Hans-CN'))
 
-// 当前层级要展示的列表
 const currentCityList = computed(() => {
   if (areaLevel.value === 0) return sortByPinyin(areaTree.value)
   if (areaLevel.value === 1) return sortByPinyin(tempProvince.value?.children || [])
@@ -307,7 +302,6 @@ const currentCityList = computed(() => {
   return []
 })
 
-// 首字母：用 pinyin-pro 取每个名字前两字的拼音首字母
 const getInitial = (name = '') => {
   const first = pinyin(name.trim().slice(0, 2), { pattern: 'first', toneType: 'none', type: 'array' })[0] || ''
   const letter = first.charAt(0).toUpperCase()
@@ -327,7 +321,6 @@ const cityGroups = computed(() => {
 const cityLetters = computed(() => cityGroups.value.map(g => g.letter))
 const hasCityChildren = (item) => !!(item && item.children && item.children.length)
 
-// 加载地区树（省份 → 城市 → 区县），字段名统一成 label
 const loadAreaTree = async () => {
   if (areaLoaded.value) return
   try {
@@ -348,7 +341,6 @@ const loadAreaTree = async () => {
   }
 }
 
-// 点列表项：省份/城市有下级就下钻，区县或末级城市直接跳城市路线
 const clickAreaRow = (item) => {
   if (areaLevel.value === 0) {
     tempProvince.value = item
@@ -363,7 +355,7 @@ const clickAreaRow = (item) => {
   }
   if (areaLevel.value === 1) {
     tempCity.value = item
-    // 选城市模式：点城市就直接筛选首页，不再往下钻区县
+
     if (panelMode.value === 'pick') {
       clickCity(item.label)
       return
@@ -376,7 +368,7 @@ const clickAreaRow = (item) => {
     }
     return
   }
-  // 区县：跳到所属城市（CityRoute 目前按城市名筛选）
+
   clickCity(tempCity.value?.label || item.label)
 }
 
@@ -395,7 +387,6 @@ const jumpCurrentCity = () => {
   if (name) clickCity(name)
 }
 
-// 切层级后列表回到顶部
 const resetCityScroll = () => {
   lastLetterIdx = -1
   nextTick(() => {
@@ -403,7 +394,6 @@ const resetCityScroll = () => {
   })
 }
 
-// 热门城市：取首页已加载路线里出现过的城市，库里有路线才会出现
 const hotCityList = computed(() => {
   const names = []
   routeRows.value.forEach(r => {
@@ -412,7 +402,6 @@ const hotCityList = computed(() => {
   return names.slice(0, 6)
 })
 
-// 打开关闭弹窗
 const openSearchPanel = async ()=>{
   panelMode.value = 'search'
   showSearchPanel.value = true
@@ -422,10 +411,10 @@ const openSearchPanel = async ()=>{
   hasSearched.value = false
   await nextTick()
   searchInputRef.value?.focus()
-  // 提前把地区树拉下来，切到“国内城市”时不用等
+
   loadAreaTree()
 }
-// 点顶部城市胶囊：直接打开“国内城市”列表，选中的城市只用于筛选首页，不跳页
+
 const openCityPicker = async ()=>{
   panelMode.value = 'pick'
   showSearchPanel.value = true
@@ -441,7 +430,6 @@ const closeSearchPanel = ()=>{
   showSearchPanel.value = false
 }
 
-// 添加历史记录
 const addHistoryItem = (kw)=>{
   const trimKw = kw.trim()
   if(!trimKw) return
@@ -451,24 +439,22 @@ const addHistoryItem = (kw)=>{
   if(historyList.value.length>8) historyList.value.pop()
   saveHistoryStorage()
 }
-// 删除单条历史
+
 const deleteOneHistory = (index)=>{
   historyList.value.splice(index,1)
   saveHistoryStorage()
 }
-// 清空全部历史
+
 const clearAllHistory = ()=>{
   historyList.value = []
   saveHistoryStorage()
 }
 
-// 点击历史项：回填关键词并走完整搜索（用户 / 城市 / 路线），不再直接跳城市页
 const selectHistory = (kw)=>{
   searchText.value = kw
   onSearch()
 }
 
-// 一键清空搜索框，并回到历史记录视图
 const clearSearchInput = ()=>{
   searchText.value = ''
   userResults.value = []
@@ -477,10 +463,8 @@ const clearSearchInput = ()=>{
   nextTick(() => searchInputRef.value?.focus())
 }
 
-// 搜索面板有两种用途：search=按关键词找路线；pick=给首页选城市（不跳页，只筛选首页列表）
 const panelMode = ref('search')
 
-// 点击国内城市列表项 / 热门城市项
 const clickCity = async (cityName)=>{
   if (panelMode.value === 'pick') {
     await applyCityFilter(cityName)
@@ -489,7 +473,6 @@ const clickCity = async (cityName)=>{
   goJumpCity(cityName)
 }
 
-// 在地区树里按城市名找节点（名称可能带/不带“市”）
 const findCityNode = (cityName) => {
   const target = normalizeArea(cityName)
   for (const province of areaTree.value) {
@@ -502,12 +485,11 @@ const findCityNode = (cityName) => {
   return null
 }
 
-// 把某个城市设为首页筛选条件
 const applyCityFilter = async (cityName) => {
   await loadAreaTree()
   const found = findCityNode(cityName)
   if (!found) {
-    // 库里没这个城市节点时兜底按城市名查（keyword）
+
     currentCity.value = { label: cityName, cityId: null, provinceLabel: '', districtLabel: '' }
   } else {
     currentCity.value = {
@@ -522,14 +504,12 @@ const applyCityFilter = async (cityName) => {
   await loadRoutes(true)
 }
 
-// 取消城市筛选，回到全国
 const clearCityFilter = async () => {
   currentCity.value = null
   localStorage.removeItem('citywalk_current_city')
   await loadRoutes(true)
 }
-// 输入框搜索：先在地区树里把输入解析成真实城市，再把城市名传下去
-// 否则输入“广东”这种省名会查不到任何路线（库里 city 存的是“广州市”这种市名）
+
 const normalizeArea = (name = '') =>
   String(name).replace(/[省市自治区特别行政区]/g, '').trim()
 
@@ -591,7 +571,7 @@ const onSearch = async ()=>{
   hasSearched.value = true
   const matched = resolveAreaByKeyword(kw)
   if (matched && matched.type === 'province') {
-    // 只搜到省份：不跳空页面，直接把这个省的市列表展开给用户
+
     currentTab.value = 'city'
     areaLevel.value = 1
     tempProvince.value = matched.item
@@ -601,11 +581,10 @@ const onSearch = async ()=>{
   }
   const matchedCity = matched && matched.type === 'city' ? matched.name : ''
   routeKeyword.value = matchedCity || kw
-  // 只有命中真实城市时才跳到城市路线页；搜用户/ID 等未命中地区时留在面板展示结果，避免误跳空城市页
+
   if (!userResults.value.length && matchedCity) goRouteResult()
 }
 
-// ✅ 使用命名路由，params参数名 cityName 和router/index.js保持一致
 const goJumpCity = (cityName)=>{
   addHistoryItem(cityName)
   closeSearchPanel()
@@ -619,7 +598,6 @@ const goJumpCity = (cityName)=>{
   })
 }
 
-// 字母滚动定位：用 rect 差值算，不受嵌套定位影响
 let lastLetterIdx = -1
 const scrollToCityLetter = (letter) => {
   const el = letterRefMap[letter]
@@ -629,7 +607,6 @@ const scrollToCityLetter = (letter) => {
   list.scrollTop = Math.max(0, offset)
 }
 
-// 右侧字母栏按住拖动连续定位（微信通讯录那种手感）
 const locateCityByPointerY = (clientY, rect) => {
   const total = cityLetters.value.length
   if (!total) return
@@ -648,7 +625,6 @@ const onIndexTouchEnd = () => {
   lastLetterIdx = -1
 }
 
-// 轮播：数据来自当前城市高赞路线，封面/标题与详情页一致
 const currentBannerIndex = ref(0)
 let bannerTimer = null
 const autoBanner = ()=>{
@@ -662,7 +638,6 @@ const autoBanner = ()=>{
 onMounted(()=>autoBanner())
 onUnmounted(()=>clearInterval(bannerTimer))
 
-// 跳转详情
 const goDetail = (id) => {
   if (!id) {
     ElMessage.warning('这条路线暂时没有详情数据')
@@ -674,14 +649,13 @@ const goDetail = (id) => {
   })
 }
 
-// ✅ 首页路线改为读数据库：分页接口 /route/list，滚动到底自动加载下一页
 const PAGE_SIZE = 10
-const routeRows = ref([])     // 已加载的路线
-const page = ref(0)           // 已加载页数
+const routeRows = ref([])
+const page = ref(0)
 const hasMore = ref(true)
 const loading = ref(false)
 const activeTag = ref('全部')
-// 标签栏从后端 /tag/list 动态获取，首项固定「全部」；后台新增/删除标签后首页同步
+
 const tagList = ref(['全部'])
 
 const loadTags = async () => {
@@ -691,11 +665,10 @@ const loadTags = async () => {
     const names = list.map(t => t.tagName).filter(Boolean)
     tagList.value = ['全部', ...names]
   } catch (e) {
-    // 标签接口失败时保留「全部」兜底，不阻断路线列表
+
   }
 }
 
-// 后端字段 → 页面字段
 const mapRoute = (r) => ({
   id: r.id,
   name: r.routeName,
@@ -709,7 +682,6 @@ const mapRoute = (r) => ({
   isCollected: !!r.isCollected
 })
 
-// 加载中又要 reset 时先记下，等当前请求结束再重来，避免条件切换后列表是旧数据
 let pendingReset = false
 
 const loadRoutes = async (reset = false) => {
@@ -719,7 +691,7 @@ const loadRoutes = async (reset = false) => {
   }
   if (!reset && !hasMore.value) return
   if (reset) {
-    routeRows.value = []
+
     page.value = 0
     hasMore.value = true
   }
@@ -733,12 +705,17 @@ const loadRoutes = async (reset = false) => {
       city: currentCity.value?.label || undefined
     })
     const list = res.code === 200 && Array.isArray(res.data) ? res.data : []
-    routeRows.value = routeRows.value.concat(list.map(mapRoute))
+    const mapped = list.map(mapRoute)
+    if (reset || page.value === 0) {
+      routeRows.value = mapped
+    } else {
+      routeRows.value = routeRows.value.concat(mapped)
+    }
     page.value += 1
     hasMore.value = list.length === PAGE_SIZE
   } catch (e) {
     hasMore.value = false
-    if (page.value === 0) ElMessage.warning('路线加载失败，请确认后端已启动')
+    if (routeRows.value.length === 0) ElMessage.warning('路线加载失败，请确认后端已启动')
   } finally {
     loading.value = false
     if (pendingReset) {
@@ -748,20 +725,17 @@ const loadRoutes = async (reset = false) => {
   }
 }
 
-// 封面图加载失败时退回默认图，避免卡片出现破图图标
 const onCoverError = (e) => {
   const img = e.target
   if (img && img.dataset.fallback === '1') return
   if (img) { img.dataset.fallback = '1'; img.src = '/pictures/Myback.jpg' }
 }
 
-// 触底加载
 const onScrollLoad = () => {
   const gap = document.body.scrollHeight - window.scrollY - window.innerHeight
   if (gap < 200) loadRoutes()
 }
 
-// ✅排行榜：按点赞数取前 5（带上 id，点击才能跳详情）
 const rankList = computed(() =>
   [...routeRows.value]
     .sort((a, b) => b.likeNum - a.likeNum)
@@ -769,17 +743,15 @@ const rankList = computed(() =>
     .map(i => ({ id: i.id, name: i.name, city: i.city, hot: i.likeNum }))
 )
 
-// ✅轮播 Banner：取当前城市路线里点赞最高的前 3 条，封面与标题均为库里真实数据，与详情页一致
 const bannerList = computed(() =>
   [...routeRows.value]
     .sort((a, b) => b.likeNum - a.likeNum)
     .slice(0, 3)
     .map(r => ({ img: r.cover, title: r.name, routeId: r.id }))
 )
-// 城市/列表刷新后轮播回到第一条，避免索引停留在旧城市的位置
+
 watch(bannerList, ()=>{ currentBannerIndex.value = 0 })
 
-// ✅分类标签：标签由后端筛选，关键词在前端兜底过滤
 const filterList = computed(() => {
   const kw = searchText.value.trim().toLowerCase()
   if (!kw) return routeRows.value
@@ -788,7 +760,6 @@ const filterList = computed(() => {
   )
 })
 
-// 点赞 / 取消点赞（真实接口）
 const toggleLike = async (item) => {
   try {
     const res = item.isLiked ? await unlikeRouteAPI(item.id) : await likeRouteAPI(item.id)
@@ -800,7 +771,6 @@ const toggleLike = async (item) => {
   }
 }
 
-// 收藏 / 取消收藏（真实接口）
 const toggleCollect = async (item) => {
   try {
     const res = item.isCollected ? await unfavoriteRouteAPI(item.id) : await favoriteRouteAPI(item.id)
@@ -811,14 +781,13 @@ const toggleCollect = async (item) => {
     ElMessage.warning('请先登录再收藏')
   }
 }
-const currentCity = ref(null)   // { label, cityId, provinceLabel, districtLabel }
+const currentCity = ref(null)
 const locating = ref(false)
-
 
 const locateCurrentCity = async () => {
   if (locating.value) return
   locating.value = true
-  // 兜底：高德脚本加载不到或浏览器弹窗卡住时，10 秒后自动结束“定位中”
+
   const guard = setTimeout(() => {
     if (locating.value) locating.value = false
   }, 10000)
@@ -844,7 +813,7 @@ const locateCurrentCity = async () => {
     const comp = regeo?.regeocode?.addressComponent
     if (!comp) throw new Error('逆地理失败')
 
-    await loadAreaTree()   // 已有的函数，复用
+    await loadAreaTree()
     const province = areaTree.value.find(p => normalizeArea(p.label) === normalizeArea(comp.province))
     const city = (province?.children || []).find(c => normalizeArea(c.label) === normalizeArea(comp.city))
     if (!city) throw new Error('库里没有当前城市')
@@ -855,9 +824,9 @@ const locateCurrentCity = async () => {
       districtLabel: comp.district || ''
     }
     localStorage.setItem('citywalk_current_city', JSON.stringify(currentCity.value))
-    await loadRoutes(true)     // 按新城市重新拉第一页
+    await loadRoutes(true)
   } catch (e) {
-    // 定位失败/拒绝授权：静默用上次城市，没有就保持全国，不弹错误框
+
     const cached = JSON.parse(localStorage.getItem('citywalk_current_city') || 'null')
     if (cached) { currentCity.value = cached; await loadRoutes(true) }
   } finally {
@@ -866,10 +835,9 @@ const locateCurrentCity = async () => {
   }
 }
 
-
 watch(activeTag, () => loadRoutes(true))
 onMounted(() => {
-  // 首屏先出内容（走缓存城市或全国），定位成功后再按当前城市重拉
+
   const cached = JSON.parse(localStorage.getItem('citywalk_current_city') || 'null')
   if (cached) currentCity.value = cached
   loadTags()
@@ -879,7 +847,6 @@ onMounted(() => {
 })
 onUnmounted(() => window.removeEventListener('scroll', onScrollLoad))
 
-// 监听query参数：只有fromSearch=true才自动打开搜索弹窗
 watch(()=>route.query.fromSearch, (val)=>{
   if(val === 'true'){
     nextTick(()=>{
@@ -897,7 +864,7 @@ watch(()=>route.query.fromSearch, (val)=>{
   min-height: 100vh;
   box-sizing: border-box;
 }
-/* 顶部一行：城市胶囊 + 搜索框并排 */
+
 .top-row{
   display:flex;
   align-items:center;
@@ -1049,7 +1016,7 @@ watch(()=>route.query.fromSearch, (val)=>{
   cursor:pointer;
   white-space:nowrap;
 }
-/* Tab 两个标签，橙色主题 */
+
 .tab-header{
   display:flex;
   border-bottom:1px solid #eee;
@@ -1081,7 +1048,7 @@ watch(()=>route.query.fromSearch, (val)=>{
   overflow-y:auto;
   padding:16px;
 }
-/* 历史搜索面板 */
+
 .history-header{
   display:flex;
   justify-content:space-between;
@@ -1110,7 +1077,7 @@ watch(()=>route.query.fromSearch, (val)=>{
   color:#999;
   cursor:pointer;
 }
-/* 混合搜索结果：用户 / 路线 */
+
 .result-section{
   margin-bottom:18px;
 }
@@ -1178,7 +1145,7 @@ watch(()=>route.query.fromSearch, (val)=>{
   cursor:pointer;
   box-shadow:0 2px 8px rgba(0,0,0,0.04);
 }
-/* 国内城市tab：【字母栏放到右侧】 */
+
 .city-tab{
   display:flex;
   padding:0;
@@ -1207,7 +1174,7 @@ watch(()=>route.query.fromSearch, (val)=>{
   overflow-y:auto;
   padding:0;
 }
-/* =====新增热门城市样式===== */
+
 .hot-city-block{
   margin-bottom:16px;
   padding-bottom:12px;
@@ -1246,7 +1213,7 @@ watch(()=>route.query.fromSearch, (val)=>{
   font-size:14px;
   cursor:pointer;
 }
-/* =====国内城市：面包屑 + 单列下钻行样式===== */
+
 .city-breadcrumb{
   display:flex;
   align-items:center;
@@ -1287,7 +1254,7 @@ watch(()=>route.query.fromSearch, (val)=>{
   font-size:13px;
   padding:40px 0;
 }
-/* 左侧内容 + 右侧字母栏：字母栏紧贴列表右边，纵向贯穿列表高度 */
+
 .city-main{
   flex:1;
   min-width:0;
@@ -1300,7 +1267,7 @@ watch(()=>route.query.fromSearch, (val)=>{
 .city-tab{
   overflow:hidden;
 }
-/* 下方首页原有样式 */
+
 .banner-wrap {
   position: relative;
   height: 160px;
@@ -1468,7 +1435,7 @@ watch(()=>route.query.fromSearch, (val)=>{
 .collect-btn-card.active{
   color:#e6a23c;
 }
-/* 底部导航栏：样式与 Map.vue 保持一致，选择器限定在 .tab-bar 内，避免影响搜索面板的 tab */
+
 .tab-bar{
   position:fixed;
   bottom:0;

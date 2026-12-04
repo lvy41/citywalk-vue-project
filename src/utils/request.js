@@ -2,14 +2,13 @@ import axios from 'axios'
 import { ElMessage } from 'element-plus'
 import { useUserStore } from '@/store/user'
 import { isTokenExpired } from '@/utils/jwt'
+import { getApiBase } from '@/utils/apiBase'
 
-// 后台接口判定（/admin/* + 标签/城市的增删改）
 const isAdminRequest = (url = '') =>
   url.includes('/admin/')
   || url.startsWith('/tag/add') || url.startsWith('/tag/update') || url.startsWith('/tag/delete')
   || url.startsWith('/city/add') || url.startsWith('/city/update') || url.startsWith('/city/delete')
 
-// 管理员登录失效：清掉可能残留的旧 token（例如老版本写的 admin-token-1），回后台登录页
 function handleAdminExpired(msg) {
   const hadToken = localStorage.getItem('adminToken')
   localStorage.removeItem('adminToken')
@@ -22,21 +21,19 @@ function handleAdminExpired(msg) {
 }
 
 const request = axios.create({
-  baseURL: 'http://127.0.0.1:8080/api',
-  timeout: 10000,
+
+  timeout: 30000,
   headers: {
     'Content-Type': 'application/json'
   }
 })
 
-// 请求拦截器
 request.interceptors.request.use(
   (config) => {
     const userStore = useUserStore()
 
-    // 后台接口才用管理员 Token，其余接口一律用普通用户 Token
-    // （否则管理员登录后，普通用户接口会带上管理员 token，导致"请先登录"）
-    // 标签/城市管理的增删改由后台发起，同样要走管理员 Token
+    config.baseURL = getApiBase()
+
     const url = config.url || ''
     const isAdminApi = url.startsWith('/admin/')
       || url.startsWith('/tag/add') || url.startsWith('/tag/update') || url.startsWith('/tag/delete')
@@ -45,8 +42,6 @@ request.interceptors.request.use(
       ? (localStorage.getItem('adminToken') || userStore.token)
       : userStore.token
 
-    // 本地先识别过期 token：公开白名单接口过期不会返回 401，会被后端按匿名处理，
-    // 导致点赞/收藏/关注状态回退成空心。这里过期即清掉，不再把过期 token 带给后端。
     if (token && isTokenExpired(token)) {
       if (isAdminApi) {
         localStorage.removeItem('adminToken')
@@ -59,7 +54,6 @@ request.interceptors.request.use(
       token = ''
     }
 
-    // 登录注册接口 + 公开浏览接口不需要 Token（后端 JwtInterceptor 白名单同步）
     const skipUrls = [
       '/user/login',
       '/user/register',
@@ -82,8 +76,6 @@ request.interceptors.request.use(
     ]
     const isSkipApi = skipUrls.some(path => url.split('?')[0] === path)
 
-    // 后台接口一律带管理员 Token；普通接口只要本地有普通用户 Token 就带上。
-    // 公开浏览接口由后端白名单放行，不带 Token 也能访问；带上 Token 是为了让列表回传当前用户点赞/收藏状态。
     if (isAdminApi) {
       if (url !== '/admin/login' && token) {
         config.headers.Authorization = `Bearer ${token}`
@@ -99,14 +91,12 @@ request.interceptors.request.use(
   }
 )
 
-// 响应拦截器：统一返回完整响应体（{ code, msg/message, data }），由页面自己取 .data
 request.interceptors.response.use(
   (response) => {
     const resBody = response.data
     const { code, data, msg, message } = resBody
     const text = msg || message
 
-    // 后台接口：正常返回交给页面取 .data；401 说明管理员登录已失效，清掉旧 token 引导重新登录
     const reqUrl = response.config.url || ''
     if (isAdminRequest(reqUrl)) {
       if (code === 200 || code === 0) {
@@ -129,10 +119,17 @@ request.interceptors.response.use(
     return Promise.reject(err)
   },
   (error) => {
+
+    const cfg0 = error.config || {}
+    if (!error.response && (cfg0.method || '').toLowerCase() === 'get' && !cfg0.__retried) {
+      cfg0.__retried = true
+      return new Promise(r => setTimeout(r, 1200)).then(() => request(cfg0))
+    }
+
     if (error.response) {
       const { status, data } = error.response
       const reqUrl = error.config?.url || ''
-      // 后台接口 401/403：管理员 token 失效、旧版无 role 的 token、或不是管理员账号，清掉并要求重新登录后台
+
       if (isAdminRequest(reqUrl) && (status === 401 || status === 403)) {
         handleAdminExpired(status === 403 ? '当前登录没有后台管理权限，请用管理员账号重新登录' : '未登录或登录已过期')
         return { code: status, msg: '未登录或无权访问', data: [] }

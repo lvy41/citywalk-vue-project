@@ -10,7 +10,13 @@
     </div>
 
     <div class="content-wrap">
-      <div v-if="likeList.length === 0" class="empty-wrap">
+      <div v-if="loading" class="empty-wrap">
+        <div class="empty-text">加载中…</div>
+      </div>
+      <div v-else-if="failed" class="empty-wrap">
+        <div class="empty-text" @click="getList">加载失败，点击重试</div>
+      </div>
+      <div v-else-if="likeList.length === 0" class="empty-wrap">
         <div class="empty-text">暂无点赞路线</div>
       </div>
       <div v-else class="route-list">
@@ -37,12 +43,14 @@ import { ref, onMounted, onActivated } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { ArrowLeft } from '@element-plus/icons-vue'
-// 我的点赞读后端 /route/user-like（真实点赞数据）
+
 import { getUserLikeListAPI, unlikeRouteAPI } from '@/api/route'
 
 const router = useRouter()
 
 const likeList = ref([])
+const loading = ref(true)
+const failed = ref(false)
 const defaultImg = ref('/pictures/Myback.jpg')
 
 const onImgError = (e) => {
@@ -59,11 +67,22 @@ const goDetail = (id) => {
 const metaText = (item) => [item.city, item.duration, item.distance].filter(Boolean).join(' · ') || '城市漫步路线'
 
 const getList = async () => {
+  loading.value = true
+  failed.value = false
   try {
     const res = await getUserLikeListAPI()
-    likeList.value = (res && res.code === 200 && Array.isArray(res.data)) ? res.data : []
+    if (res && res.code === 200 && Array.isArray(res.data)) {
+      likeList.value = res.data
+    } else {
+      likeList.value = []
+      failed.value = !(res && res.code === 200)
+    }
   } catch (e) {
+
     likeList.value = []
+    failed.value = true
+  } finally {
+    loading.value = false
   }
 }
 
